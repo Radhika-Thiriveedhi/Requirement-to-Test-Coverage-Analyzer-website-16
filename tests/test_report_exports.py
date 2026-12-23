@@ -13,3 +13,11 @@ def test_generated_reports_verify_cleanly(app_factory):
     assert verify_binary_export_signature(pdf.data, "pdf") is True
     assert verify_binary_export_signature(xlsx.data, "excel") is True
     assert verify_csv_export_formula_hygiene(csv_r.data.decode("utf-8"))["valid"] is True
+
+
+def test_csv_matrix_export_download(app_factory):
+    client = app_factory("repcsv").test_client()
+    client.post("/projects/create", data={"code": "REP-2", "name": "Matrix Suite"})
+    client.post("/requirements/add", data={"req_code": "R1", "title": "Cart summary", "description": "Show subtotal accurately"})
+    res = client.post("/reports/generate", data={"format": "csv_matrix", "download_now": "1"})
+    assert res.status_code == 200 and b"R1" in res.data
