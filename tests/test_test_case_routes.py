@@ -10,3 +10,8 @@ def test_test_case_create_edit_validation_and_status_update(app_factory):
     assert client.post("/test-cases/1/edit", data={"tc_code": "TC1", "title": "X"}, follow_redirects=True).status_code == 200
     assert client.post("/test-cases/1/status", json={"execution_status": "Passed"}).status_code == 200
     assert client.get("/testing-progress").status_code == 200
+
+
+def test_missing_test_case_404(app_factory):
+    client = app_factory("tc404").test_client()
+    assert client.get("/test-cases/8888/edit").status_code == 404
