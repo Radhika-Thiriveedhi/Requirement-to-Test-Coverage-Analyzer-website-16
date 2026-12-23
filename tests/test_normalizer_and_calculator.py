@@ -27,3 +27,10 @@ def test_gap_detector_orders_critical_first():
         ]
     )
     assert [g["req_code"] for g in gaps] == ["R2", "R1"]
+
+
+def test_compute_execution_pass_rate_edges():
+    from analyzer.progress_tracker import compute_execution_pass_rate
+
+    assert compute_execution_pass_rate({"passed": 0, "failed": 0, "blocked": 0}) == 0.0
+    assert compute_execution_pass_rate({"passed": 3, "failed": 1, "blocked": 0}) == 75.0
