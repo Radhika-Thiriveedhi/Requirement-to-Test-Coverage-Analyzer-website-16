@@ -1,0 +1,19 @@
+"""Pytest assertions verifying offline QA and smoke runners succeed."""
+
+from scripts.check_quality import collect_quality_report, main as quality_main
+
+
+def test_quality_report_shows_zero_issues_and_dupes():
+    rep = collect_quality_report()
+    assert rep["issues"] == []
+    assert rep["code_dupes"] == 0
+    assert rep["html_dupes"] == 0
+    assert quality_main() == 0
+
+
+def test_verify_platform_smoke_main():
+    from scripts.verify_platform import main, run_smoke_verification
+
+    res = run_smoke_verification()
+    assert res["ok"] is True
+    assert main() == 0
