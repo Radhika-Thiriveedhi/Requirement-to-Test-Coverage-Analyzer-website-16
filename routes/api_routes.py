@@ -106,3 +106,26 @@ def api_diagnostics():
     from analyzer.diagnostics import summarize_engine_configuration
 
     return jsonify({"ok": True, "diagnostics": summarize_engine_configuration(current_app.config)})
+
+
+@api_bp.route("/analytics/coverage")
+def api_workspace_coverage_analytics():
+    """Return cross-project weighted coverage and exposure posture."""
+    from analyzer.matrix_analytics import summarize_workspace_coverage_posture
+
+    conn = get_db()
+    projects = ProjectModel.list_all(conn)
+    summaries = [AnalysisEngine.build_project_summary(conn, int(p["id"])) for p in projects]
+    return jsonify({"ok": True, "coverage": summarize_workspace_coverage_posture(summaries)})
+
+
+@api_bp.route("/projects/<int:project_id>/coverage-analytics")
+def api_project_coverage_analytics(project_id: int):
+    """Return single-project weighted coverage, gap density, and category backlog."""
+    from analyzer.matrix_analytics import summarize_project_coverage_analytics
+
+    project, err = _load_project_or_404(project_id)
+    if err is not None:
+        return err
+    summary = AnalysisEngine.build_project_summary(get_db(), int(project["id"]))
+    return jsonify({"ok": True, "coverage": summarize_project_coverage_analytics(summary)})
