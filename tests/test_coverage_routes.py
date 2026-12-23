@@ -96,3 +96,13 @@ def test_identical_tests_surface_in_duplicate_view(app_factory):
     client.post("/coverage/analyze")
     resp = client.get("/duplicate-tests")
     assert resp.status_code == 200 and b"T1" in resp.data
+
+
+def test_api_summary_reflects_open_duplicate_count(app_factory):
+    client = app_factory("dupcnt").test_client()
+    client.post("/projects/create", data={"code": "DC-1", "name": "Dup Count"})
+    for code in ("T1", "T2"):
+        client.post("/test-cases/add", data={"tc_code": code, "title": "Verify cart coupon code discount", "description": "Apply 10 percent coupon to cart"})
+    client.post("/coverage/analyze")
+    pid = client.get("/api/projects").get_json()["projects"][0]["id"]
+    assert client.get(f"/api/projects/{pid}/summary").get_json()["open_duplicate_count"] >= 1
