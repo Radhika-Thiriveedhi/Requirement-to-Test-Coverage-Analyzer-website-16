@@ -50,3 +50,10 @@ def test_api_endpoints_carry_security_headers(app_factory):
 def test_health_reports_table_count(app_factory):
     data = app_factory("tblcnt").test_client().get("/api/health").get_json()
     assert data["ok"] is True and data["table_count"] >= 4
+
+
+def test_api_test_cases_status_filter_empty(app_factory):
+    client = app_factory("tcfilt").test_client()
+    pid = _seed_api_project(client)
+    res = client.get(f"/api/projects/{pid}/test-cases?status=Blocked").get_json()
+    assert res["ok"] is True and res["count"] == 0
