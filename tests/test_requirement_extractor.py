@@ -50,3 +50,12 @@ def test_requirement_normalizer_stems_synonyms():
     norm = normalize_requirement_text("User registration", "User should be able to sign up and log in")
     assert "register" in norm
     assert "login" in norm
+
+
+def test_extract_requirements_from_bulleted_spec():
+    from analyzer.document_reader import ExtractedDocument
+    from analyzer.requirement_extractor import extract_from_document
+
+    lines = ["REQ-101: Support MFA timeout after 10 minutes.", "REQ-102: Enforce strong password entropy rules."]
+    extracted = extract_from_document(ExtractedDocument(filename="spec.txt", file_type="txt", text="\n".join(lines), lines=lines))
+    assert len(extracted) >= 2
