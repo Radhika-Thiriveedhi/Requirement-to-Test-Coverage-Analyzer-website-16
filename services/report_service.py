@@ -35,6 +35,23 @@ def _timestamp_slug() -> str:
     return datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
 
 
+def _pdf_grid_table_style(header_bg, stripe_bg=CREAM, valign_top: bool = True) -> TableStyle:
+    """Shared ReportLab table layout for executive PDF gaps and duplicate tables."""
+    cmds = [
+        ("BACKGROUND", (0, 0), (-1, 0), header_bg),
+        ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+        ("FONTSIZE", (0, 0), (-1, -1), 8),
+        ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, stripe_bg]),
+        ("GRID", (0, 0), (-1, -1), 0.4, STONE),
+        ("TOPPADDING", (0, 0), (-1, -1), 5),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+    ]
+    if valign_top:
+        cmds.append(("VALIGN", (0, 0), (-1, -1), "TOP"))
+    return TableStyle(cmds)
+
+
 def generate_pdf_report(
     conn: sqlite3.Connection,
     project_id: int,
