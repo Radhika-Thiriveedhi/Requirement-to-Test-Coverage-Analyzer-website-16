@@ -125,3 +125,16 @@ def test_potential_coverage_includes_suggested():
         ]
     )
     assert m["coverage_percentage"] == 0.0 and m["potential_coverage_percentage"] == 50.0
+
+
+def test_orphan_test_cases_identified():
+    from analyzer.coverage_analyzer import analyze_coverage
+
+    reqs = [{"id": 1, "req_code": "R1", "title": "Login", "description": "Sign in", "category": "Auth", "priority": "High", "version": 1, "impact_flag": 0}]
+    tcs = [
+        {"id": 1, "tc_code": "T1", "title": "Test login", "module": "Auth", "execution_status": "Passed", "is_archived": 0},
+        {"id": 2, "tc_code": "T2", "title": "Unused script", "module": "Legacy", "execution_status": "Not Run", "is_archived": 0},
+    ]
+    mappings = [{"id": 1, "requirement_id": 1, "test_case_id": 1, "mapping_type": "confirmed", "similarity_score": 0.9, "match_reason": "Manual"}]
+    cov = analyze_coverage(reqs, tcs, mappings)
+    assert [o["tc_code"] for o in cov["orphan_test_cases"]] == ["T2"]
