@@ -17,3 +17,16 @@ def test_verify_platform_smoke_main():
     res = run_smoke_verification()
     assert res["ok"] is True
     assert main() == 0
+
+
+def test_zero_dupes_code_and_html():
+    from scripts.check_quality import find_duplicate_windows
+
+    assert find_duplicate_windows({".py", ".js", ".css"}, 20) == 0
+    assert find_duplicate_windows({".html"}, 35) == 0
+
+
+def test_hygiene_checks_empty():
+    from scripts.check_quality import run_hygiene_checks
+
+    assert run_hygiene_checks() == []
