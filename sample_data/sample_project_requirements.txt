@@ -1,0 +1,9 @@
+# Authentication & Session Security
+REQ-01: User registration | User should be able to register with a unique email address and strong password | Authentication & Access | Critical
+REQ-02: User login | User should be able to log in with verified credentials | Authentication & Access | Critical
+REQ-03: Password reset | User should be able to reset password via time-limited verification token | Authentication & Access | High
+REQ-05: User logout | User should be able to log out and invalidate active session tokens | Authentication & Access | High
+
+# Account & Preferences
+REQ-04: Profile update | User should be able to update profile display name and notification settings | Account Management | Medium
+REQ-06: Export personal data | User should be able to download account activity history as CSV | Reporting & Export | Low

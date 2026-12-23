@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Upload Specs &amp; Tests — {{ project.name if project else 'TestMap' }}{% endblock %}
+{% block page_title %}Upload Requirements &amp; Test Cases{% endblock %}
+{% block page_subtitle %}
+  {% if project %}
+    <p class="tm-page-subtitle">Importing into <span class="font-mono">{{ project.code }}</span> · {{ project.name }}</p>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="tm-card">
+      <div class="tm-card-header">
+        <h3 class="tm-card-title">Document &amp; Spreadsheet Ingestion</h3>
+        <span class="tm-badge tm-badge-taupe">PDF · DOCX · CSV · XLSX · TXT</span>
+      </div>
+      <div class="tm-card-body">
+        <form method="post" action="{{ url_for('upload.upload_requirements') }}" enctype="multipart/form-data">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="project_id" value="{{ project.id }}">
+
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <label class="form-label fw-bold">1. Requirements Document (Optional)</label>
+              <div class="tm-dropzone js-dropzone">
+                <input type="file" name="requirements_file" accept=".pdf,.docx,.csv,.xlsx,.xls,.txt,.md" class="d-none">
+                <div class="fw-semibold mb-1">Drop requirements file or click to browse</div>
+                <div class="small text-muted mb-2">Extracts `REQ-XX` codes, titles, categories &amp; priorities</div>
+                <div class="small font-mono text-secondary js-file-meta">No file chosen yet</div>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-bold">2. Test Case Suite (Optional)</label>
+              <div class="tm-dropzone js-dropzone">
+                <input type="file" name="test_cases_file" accept=".csv,.xlsx,.xls,.docx,.pdf,.txt" class="d-none">
+                <div class="fw-semibold mb-1">Drop test suite file or click to browse</div>
+                <div class="small text-muted mb-2">Parses test IDs, steps, expected outcomes &amp; run statuses</div>
+                <div class="small font-mono text-secondary js-file-meta">No file chosen yet</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-3 rounded border mb-3" style="background: var(--tm-surface-muted);">
+            <div class="small text-secondary">
+              <strong>Note on smart matching:</strong> Uploading automatically generates <em>candidate suggestions</em>
+              between requirements and test cases. Suggestions remain unconfirmed until a QA reviewer verifies them in the Coverage Matrix.
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <a href="{{ url_for('requirements.list_requirements', project_id=project.id) }}" class="btn btn-outline-secondary">Back to Requirements</a>
+            <button type="submit" class="btn btn-primary">Upload, Extract &amp; Run Analysis</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="tm-card mb-3">
+      <div class="tm-card-header">
+        <h3 class="tm-card-title">Quick Sample Import</h3>
+      </div>
+      <div class="tm-card-body">
+        <p class="small text-secondary">
+          Want to test extraction and candidate matching right away? Import the bundled Auth sample CSVs into <strong>{{ project.code }}</strong>.
+        </p>
+        <form method="post" action="{{ url_for('upload.import_sample_into_project') }}" class="mb-3">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="project_id" value="{{ project.id }}">
+          <button type="submit" class="btn btn-sm btn-outline-primary w-100">Import Sample CSVs into {{ project.code }}</button>
+        </form>
+        <hr>
+        <div class="small fw-bold mb-2">Download Sample Templates</div>
+        <div class="d-grid gap-2">
+          {% for s in sample_files %}
+            <a href="{{ url_for('upload.download_sample_file', filename=s.name) }}" class="btn btn-sm btn-outline-secondary text-start d-flex justify-content-between align-items-center">
+              <span>{{ s.label }}</span>
+              <span class="tm-badge tm-badge-taupe">{{ s.kind }}</span>
+            </a>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

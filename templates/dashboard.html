@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — {{ project.name if project else 'TestMap' }}{% endblock %}
+{% block page_title %}{{ project.name if project else 'Coverage Dashboard' }}{% endblock %}
+{% block page_subtitle %}
+  {% if project %}
+    <p class="tm-page-subtitle">
+      <span class="font-mono">{{ project.code }}</span> · {{ project.version }} · Owner: {{ project.owner }}
+    </p>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+{% if not project or not summary %}
+  <div class="tm-empty-state">
+    <h3 class="font-serif mb-2">No active project selected</h3>
+    <p class="text-muted mb-3">Create a project or load a sample workspace to examine coverage analytics.</p>
+    <a href="{{ url_for('projects.create') }}" class="btn btn-primary">Create Project</a>
+  </div>
+{% else %}
+  {% set m = summary.metrics %}
+  {% set ex = summary.execution %}
+
+  <div data-chart-project-id="{{ project.id }}">
+    <!-- Top KPI Strip -->
+    <div class="tm-kpi-grid mb-4">
+      <div class="tm-kpi-card accent-sage">
+        <div class="tm-kpi-label">Confirmed Coverage</div>
+        <div class="tm-kpi-value">{{ m.coverage_percentage }}%</div>
+        <div class="tm-kpi-meta">
+          {{ m.covered_requirements }} of {{ m.total_requirements }} requirements confirmed
+          {% if m.potential_coverage_percentage > m.coverage_percentage %}
+            <span class="d-block text-muted">Potential w/ suggestions: {{ m.potential_coverage_percentage }}%</span>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="tm-kpi-card accent-crimson">
+        <div class="tm-kpi-label">Uncovered / Unconfirmed</div>
+        <div class="tm-kpi-value">{{ m.uncovered_requirements }}</div>
+        <div class="tm-kpi-meta">
+          {{ m.strictly_unmapped_requirements }} strictly unmapped · {{ m.suggested_only_requirements }} pending review
+        </div>
+      </div>
+
+      <div class="tm-kpi-card accent-copper">
+        <div class="tm-kpi-label">Test Cases &amp; Duplicates</div>
+        <div class="tm-kpi-value">{{ ex.total_test_cases }}</div>
+        <div class="tm-kpi-meta">
+          {{ summary.open_duplicate_count }} open duplicate pair(s) · {{ summary.orphan_test_cases|length }} unlinked test(s)
+        </div>
+      </div>
+
+      <div class="tm-kpi-card accent-amber">
+        <div class="tm-kpi-label">Execution Pass Rate</div>
+        <div class="tm-kpi-value">{{ ex.execution_pass_rate }}%</div>
+        <div class="tm-kpi-meta">
+          {{ ex.passed_count }} Passed · {{ ex.failed_count }} Failed · {{ ex.blocked_count }} Blocked ({{ ex.execution_progress_rate }}% run)
+        </div>
+      </div>
+    </div>
+
+    <!-- Actionable Review Alerts -->
+    {% if summary.pending_suggestions or summary.impacted_mappings %}
+      <div class="row g-3 mb-4">
+        {% if summary.pending_suggestions %}
+          <div class="col-md-6">
+            <div class="tm-suggestion-card d-flex justify-content-between align-items-center gap-3">
+              <div>
+                <div class="fw-bold">{{ summary.pending_suggestions|length }} Smart Match Suggestion(s) Awaiting Confirmation</div>
+                <div class="small text-secondary">Matches are never counted as covered until a QA reviewer confirms them.</div>
+              </div>
+              <a href="{{ url_for('coverage.coverage_matrix', project_id=project.id) }}" class="btn btn-sm btn-primary text-nowrap">Review Queue</a>
+            </div>
+          </div>
+        {% endif %}
+        {% if summary.impacted_mappings %}
+          <div class="col-md-6">
+            <div class="tm-impact-card d-flex justify-content-between align-items-center gap-3">
+              <div>
+                <div class="fw-bold">{{ summary.impacted_mappings|length }} Mapping(s) Flagged by Requirement Changes</div>
+                <div class="small text-secondary">Edited requirements need test re-verification before release sign-off.</div>
+              </div>
+              <a href="{{ url_for('requirements.list_requirements', project_id=project.id) }}" class="btn btn-sm btn-outline-danger text-nowrap">Inspect Impact</a>
+            </div>
+          </div>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    <!-- Charts Row -->
+    <div class="row g-3 mb-4">
+      <div class="col-lg-4">
+        <div class="tm-card h-100">
+          <div class="tm-card-header">
+            <h3 class="tm-card-title">Coverage Status Breakdown</h3>
+          </div>
+          <div class="tm-card-body">
+            <div class="tm-chart-wrap">
+              <canvas id="tmCoverageDonutChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="tm-card h-100">
+          <div class="tm-card-header">
+            <h3 class="tm-card-title">Coverage by Category</h3>
+          </div>
+          <div class="tm-card-body">
+            <div class="tm-chart-wrap">
+              <canvas id="tmCategoryBarChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-3">
+        <div class="tm-card h-100">
+          <div class="tm-card-header">
+            <h3 class="tm-card-title">Test Execution</h3>
+          </div>
+          <div class="tm-card-body">
+            <div class="tm-chart-wrap">
+              <canvas id="tmExecutionChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Prioritized Uncovered Requirements & Quick Actions -->
+    <div class="row g-3">
+      <div class="col-lg-8">
+        <div class="tm-card">
+          <div class="tm-card-header">
+            <h3 class="tm-card-title">Top Uncovered &amp; Unconfirmed Requirements</h3>
+            <a href="{{ url_for('coverage.uncovered_requirements', project_id=project.id) }}" class="small fw-semibold text-decoration-none">View all gaps →</a>
+          </div>
+          <div class="tm-card-body p-0">
+            {% if summary.gaps %}
+              <div class="table-responsive">
+                <table class="tm-table">
+                  <thead>
+                    <tr>
+                      <th>Req ID</th>
+                      <th>Requirement</th>
+                      <th>Priority</th>
+                      <th>Status</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for g in summary.gaps[:6] %}
+                      <tr>
+                        <td><span class="tm-code-pill">{{ g.req_code }}</span></td>
+                        <td>
+                          <div class="fw-semibold">{{ g.title }}</div>
+                          <div class="small text-muted">{{ g.recommended_action }}</div>
+                        </td>
+                        <td><span class="tm-badge {{ g.priority|priority_badge }}">{{ g.priority }}</span></td>
+                        <td><span class="tm-badge {{ g.coverage_status|coverage_badge }}">{{ g.coverage_status.replace('_', ' ')|title }}</span></td>
+                        <td>
+                          <a href="{{ url_for('test_cases.add_test_case', project_id=project.id, req_id=g.id) }}" class="btn btn-sm btn-outline-primary">Add Test</a>
+                        </td>
+                      </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            {% else %}
+              <div class="p-4 text-center text-success fw-semibold">All project requirements have confirmed test coverage.</div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="tm-card">
+          <div class="tm-card-header">
+            <h3 class="tm-card-title">Quick Workbench Actions</h3>
+          </div>
+          <div class="tm-card-body d-grid gap-2">
+            <a href="{{ url_for('upload.upload_requirements', project_id=project.id) }}" class="btn btn-primary">Upload Spec or Test File</a>
+            <a href="{{ url_for('coverage.coverage_matrix', project_id=project.id) }}" class="btn btn-outline-secondary">Open Traceability Matrix</a>
+            <a href="{{ url_for('requirements.add_requirement', project_id=project.id) }}" class="btn btn-outline-secondary">Add Requirement Manually</a>
+            <a href="{{ url_for('test_cases.add_test_case', project_id=project.id) }}" class="btn btn-outline-secondary">Add Test Case Manually</a>
+            <a href="{{ url_for('reports.reports_hub', project_id=project.id) }}" class="btn btn-outline-success">Export PDF / Excel Report</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+{% block title %}TestMap — Requirement-to-Test Coverage Analyzer{% endblock %}
+{% block page_title %}Workspace Overview{% endblock %}
+{% block page_subtitle %}<p class="tm-page-subtitle">Trace requirements to verified tests, catch uncovered gaps, and spot duplicate cases.</p>{% endblock %}
+
+{% block content %}
+<section class="tm-hero-banner mb-4">
+  <div class="row align-items-center g-4">
+    <div class="col-lg-8">
+      <div class="tm-hero-eyebrow">Local Requirement Traceability &amp; QA Coverage Studio</div>
+      <h2 class="tm-hero-title">Know what your tests actually prove before you ship.</h2>
+      <p class="text-secondary mb-3" style="max-width:660px;">
+        TestMap reads specification documents (PDF, Word, CSV, Excel) alongside your QA test suites,
+        proposes candidate requirement-to-test mappings for human confirmation, flags modified requirements,
+        and highlights critical coverage gaps and duplicate test scripts.
+      </p>
+      <div class="d-flex flex-wrap gap-2">
+        {% if project %}
+          <a href="{{ url_for('main.dashboard', project_id=project.id) }}" class="btn btn-primary">Open Active Dashboard</a>
+          <a href="{{ url_for('coverage.coverage_matrix', project_id=project.id) }}" class="btn btn-outline-secondary">Review Traceability Matrix</a>
+          <a href="{{ url_for('upload.upload_requirements', project_id=project.id) }}" class="btn btn-outline-secondary">Upload Specs / Tests</a>
+        {% else %}
+          <a href="{{ url_for('projects.create') }}" class="btn btn-primary">Create First Project</a>
+        {% endif %}
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="tm-card">
+        <div class="tm-card-body">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="tm-kpi-label">Workspace Totals</span>
+            <span class="tm-badge tm-badge-sage">Offline SQLite</span>
+          </div>
+          <div class="row g-2 text-center mt-1">
+            <div class="col-6">
+              <div class="p-2 rounded border bg-light">
+                <div class="fs-4 fw-bold font-serif">{{ workspace_totals.projects }}</div>
+                <div class="small text-muted">Projects</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="p-2 rounded border bg-light">
+                <div class="fs-4 fw-bold font-serif">{{ workspace_totals.avg_coverage }}%</div>
+                <div class="small text-muted">Avg Coverage</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="p-2 rounded border bg-light">
+                <div class="fs-4 fw-bold font-serif">{{ workspace_totals.requirements }}</div>
+                <div class="small text-muted">Requirements</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="p-2 rounded border bg-light">
+                <div class="fs-4 fw-bold font-serif">{{ workspace_totals.test_cases }}</div>
+                <div class="small text-muted">Test Cases</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5-Step QA Pipeline -->
+<div class="mb-4">
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <h3 class="h6 fw-bold text-uppercase text-muted mb-0" style="letter-spacing:0.06em;">How TestMap Works</h3>
+    <span class="small text-muted">Human confirmation required before claiming coverage</span>
+  </div>
+  <div class="tm-pipeline-grid">
+    <div class="tm-pipeline-step">
+      <span class="tm-step-num">01 · INGEST</span>
+      <div class="fw-bold mb-1">Upload Specs &amp; Suites</div>
+      <div class="small text-secondary">Import requirements from PDF, DOCX, CSV, Excel, or TXT alongside test case sheets.</div>
+    </div>
+    <div class="tm-pipeline-step">
+      <span class="tm-step-num">02 · NORMALIZE</span>
+      <div class="fw-bold mb-1">Extract &amp; Standardize</div>
+      <div class="small text-secondary">Split numbered requirements, parse steps and expected outcomes, and stem domain terms.</div>
+    </div>
+    <div class="tm-pipeline-step">
+      <span class="tm-step-num">03 · SUGGEST</span>
+      <div class="fw-bold mb-1">Candidate Matching</div>
+      <div class="small text-secondary">Surface likely requirement-to-test pairs with similarity scores and shared concept evidence.</div>
+    </div>
+    <div class="tm-pipeline-step">
+      <span class="tm-step-num">04 · VERIFY</span>
+      <div class="fw-bold mb-1">Confirm &amp; Catch Gaps</div>
+      <div class="small text-secondary">QA confirms or rejects links in the matrix while prioritizing critical uncovered gaps.</div>
+    </div>
+    <div class="tm-pipeline-step">
+      <span class="tm-step-num">05 · REPORT</span>
+      <div class="fw-bold mb-1">Compare &amp; Export</div>
+      <div class="small text-secondary">Track Passed/Failed execution, compare project snapshots, and export PDF or Excel packs.</div>
+    </div>
+  </div>
+</div>
+
+<!-- Active Project Snapshot & Quick Sample Loaders -->
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="tm-card h-100">
+      <div class="tm-card-header">
+        <h3 class="tm-card-title">Recent Projects</h3>
+        <a href="{{ url_for('projects.list_all_projects') }}" class="small fw-semibold text-decoration-none">Manage all →</a>
+      </div>
+      <div class="tm-card-body p-0">
+        {% if projects %}
+          <div class="table-responsive">
+            <table class="tm-table">
+              <thead>
+                <tr>
+                  <th>Project</th>
+                  <th>Version</th>
+                  <th>Reqs</th>
+                  <th>Tests</th>
+                  <th>Coverage</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for p in projects[:5] %}
+                  <tr>
+                    <td>
+                      <span class="tm-code-pill me-1">{{ p.code }}</span>
+                      <a href="{{ url_for('main.dashboard', project_id=p.id) }}" class="fw-semibold text-decoration-none">{{ p.name }}</a>
+                    </td>
+                    <td><span class="font-mono small">{{ p.version }}</span></td>
+                    <td>{{ p.requirement_count }}</td>
+                    <td>{{ p.test_case_count }}</td>
+                    <td>
+                      {% set cov = p.latest_coverage if p.latest_coverage is not none else 0 %}
+                      <span class="fw-semibold">{{ cov }}%</span>
+                    </td>
+                    <td class="text-end">
+                      <a href="{{ url_for('main.dashboard', project_id=p.id) }}" class="btn btn-sm btn-outline-secondary">Open</a>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="p-4 text-center text-muted">No projects yet. Create a project or load a sample dataset.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="tm-card h-100">
+      <div class="tm-card-header">
+        <h3 class="tm-card-title">Ready-to-Inspect Sample Datasets</h3>
+      </div>
+      <div class="tm-card-body d-flex flex-column gap-3">
+        <div class="p-3 rounded border" style="background: var(--tm-surface-muted);">
+          <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+            <div class="fw-bold">Customer Auth &amp; Profile (AUTH-01)</div>
+            <span class="tm-badge tm-badge-sage">80% Example</span>
+          </div>
+          <p class="small text-secondary mb-2">
+            5 core auth requirements (`REQ-01`–`REQ-05`) and 4 test cases (`TC-01`–`TC-04`) showing 4 of 5 covered with `REQ-05` (Logout) flagged uncovered.
+          </p>
+          <form method="post" action="{{ url_for('main.load_sample_dataset') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="dataset" value="auth">
+            <button type="submit" class="btn btn-sm btn-outline-primary">Open Auth 80% Example</button>
+          </form>
+        </div>
+
+        <div class="p-3 rounded border" style="background: var(--tm-surface-muted);">
+          <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+            <div class="fw-bold">ShopFlow Checkout &amp; Billing (SHOP-02)</div>
+            <span class="tm-badge tm-badge-copper">Full Showcase</span>
+          </div>
+          <p class="small text-secondary mb-2">
+            10 requirements &amp; 10 test cases demonstrating smart suggestions, duplicate test detection, failed/blocked runs, and requirement change-impact alerts.
+          </p>
+          <form method="post" action="{{ url_for('main.load_sample_dataset') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="dataset" value="shopflow">
+            <button type="submit" class="btn btn-sm btn-outline-secondary">Open ShopFlow Showcase</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

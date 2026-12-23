@@ -1,0 +1,57 @@
+/* Data Tables, Filter Bars & Compact Density Controls */
+
+.tm-filter-bar {
+  background: var(--tm-surface);
+  border: 1px solid var(--tm-border);
+  border-radius: 9px;
+  padding: 0.8rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.tm-table-wrap {
+  background: var(--tm-surface);
+  border: 1px solid var(--tm-border);
+  border-radius: 10px;
+  overflow-x: auto;
+}
+
+.tm-table {
+  width: 100%;
+  margin-bottom: 0;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.tm-table thead th {
+  background: var(--tm-surface-muted);
+  color: var(--tm-ink-secondary);
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.72rem 0.95rem;
+  border-bottom: 1px solid var(--tm-border);
+  white-space: nowrap;
+}
+
+.tm-table tbody td {
+  padding: 0.78rem 0.95rem;
+  border-bottom: 1px solid var(--tm-border);
+  vertical-align: top;
+}
+
+.tm-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.tm-table tbody tr:hover {
+  background: #fcfaf6;
+}
+
+.tm-status-select {
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.25rem 0.5rem;
+  border-radius: 6px;
+  min-width: 112px;
+}

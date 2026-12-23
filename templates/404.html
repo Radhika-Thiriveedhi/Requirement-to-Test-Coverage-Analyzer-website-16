@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Page Not Found — TestMap{% endblock %}
+{% block page_title %}404 · Resource Not Found{% endblock %}
+
+{% block content %}
+<div class="tm-empty-state my-4">
+  <div class="font-mono text-muted mb-2">ERROR 404</div>
+  <h2 class="font-serif mb-2">We couldn't find that project or test artifact.</h2>
+  <p class="text-secondary mb-3">It may have been deleted or moved to another workspace.</p>
+  <a href="{{ url_for('main.index') }}" class="btn btn-primary">Return to Workspace Overview</a>
+</div>
+{% endblock %}

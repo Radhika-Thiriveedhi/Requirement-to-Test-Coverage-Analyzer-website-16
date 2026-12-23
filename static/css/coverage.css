@@ -1,0 +1,128 @@
+/* Interactive Traceability Matrix, Suggestion Queue, Duplicate Diff & Comparison Styles */
+
+.tm-matrix-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--tm-border);
+  border-radius: 9px;
+  background: var(--tm-surface);
+}
+
+.tm-matrix-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.82rem;
+}
+
+.tm-matrix-table th,
+.tm-matrix-table td {
+  border-bottom: 1px solid var(--tm-border);
+  border-right: 1px solid var(--tm-border);
+  padding: 0.55rem 0.65rem;
+  vertical-align: middle;
+}
+
+.tm-matrix-table thead th {
+  background: var(--tm-surface-muted);
+  font-weight: 700;
+  color: var(--tm-ink);
+  position: sticky;
+  top: 0;
+  z-index: 3;
+}
+
+.tm-matrix-sticky-col {
+  position: sticky;
+  left: 0;
+  background: var(--tm-surface);
+  z-index: 2;
+  min-width: 245px;
+  max-width: 280px;
+}
+
+.tm-matrix-table thead th.tm-matrix-sticky-col {
+  z-index: 4;
+  background: var(--tm-surface-muted);
+}
+
+.tm-matrix-cell {
+  text-align: center;
+  min-width: 96px;
+}
+
+.tm-cell-btn {
+  border: 1px solid var(--tm-border);
+  background: var(--tm-surface-muted);
+  color: var(--tm-ink-muted);
+  border-radius: 6px;
+  padding: 0.24rem 0.48rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.tm-cell-btn:hover {
+  border-color: var(--tm-terracotta);
+  color: var(--tm-terracotta);
+}
+
+.tm-cell-btn.is-confirmed {
+  background: var(--tm-sage-soft);
+  border-color: var(--tm-sage-border);
+  color: var(--tm-sage-hover);
+}
+
+.tm-cell-btn.is-suggested {
+  background: var(--tm-amber-soft);
+  border-color: var(--tm-amber-border);
+  color: #8f5008;
+}
+
+.tm-cell-btn.is-needs_review {
+  background: var(--tm-terracotta-soft);
+  border-color: var(--tm-terracotta-border);
+  color: var(--tm-terracotta-hover);
+}
+
+.tm-cell-btn.is-rejected {
+  background: var(--tm-taupe-soft);
+  border-color: var(--tm-taupe-border);
+  color: var(--tm-taupe);
+  text-decoration: line-through;
+}
+
+.tm-suggestion-card {
+  border: 1px solid var(--tm-border);
+  border-left: 4px solid var(--tm-amber);
+  background: var(--tm-surface);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+
+.tm-impact-card {
+  border: 1px solid var(--tm-terracotta-border);
+  border-left: 4px solid var(--tm-terracotta);
+  background: var(--tm-terracotta-soft);
+  border-radius: 8px;
+  padding: 0.9rem 1rem;
+}
+
+.tm-dup-compare-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.tm-dup-box {
+  background: var(--tm-surface-muted);
+  border: 1px solid var(--tm-border);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+
+@media (max-width: 767.98px) {
+  .tm-dup-compare-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Uncovered Requirements — {{ project.name if project else 'TestMap' }}{% endblock %}
+{% block page_title %}Prioritized Coverage Gaps{% endblock %}
+{% block page_subtitle %}
+  {% if project %}
+    <p class="tm-page-subtitle">{{ project.code }} · Uncovered critical requirements prioritized at the top</p>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+{% if not project or not summary %}
+  <div class="tm-empty-state">
+    <h3 class="font-serif mb-2">No project selected</h3>
+    <a href="{{ url_for('projects.create') }}" class="btn btn-primary">Create Project</a>
+  </div>
+{% else %}
+  <div class="tm-filter-bar d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <form method="get" action="{{ url_for('coverage.uncovered_requirements') }}" class="d-flex gap-2 align-items-center">
+      <input type="hidden" name="project_id" value="{{ project.id }}">
+      <select name="priority" class="form-select form-select-sm" style="width:auto;">
+        <option value="">All Priorities</option>
+        <option value="Critical" {% if priority_filter == 'Critical' %}selected{% endif %}>Critical</option>
+        <option value="High" {% if priority_filter == 'High' %}selected{% endif %}>High</option>
+        <option value="Medium" {% if priority_filter == 'Medium' %}selected{% endif %}>Medium</option>
+        <option value="Low" {% if priority_filter == 'Low' %}selected{% endif %}>Low</option>
+      </select>
+      <button type="submit" class="btn btn-sm btn-outline-secondary">Filter</button>
+    </form>
+    <div class="small fw-semibold">
+      {{ gaps|length }} gap(s) out of {{ summary.metrics.total_requirements }} requirements
+    </div>
+  </div>
+
+  <div class="tm-table-wrap">
+    {% if gaps %}
+      <table class="tm-table">
+        <thead>
+          <tr>
+            <th>Risk Score</th>
+            <th>Req ID</th>
+            <th>Requirement &amp; Remediation</th>
+            <th>Priority</th>
+            <th>Gap Status</th>
+            <th class="text-end">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for g in gaps %}
+            <tr>
+              <td>
+                <span class="tm-badge {% if g.gap_tier == 'Severe' %}tm-badge-crimson{% elif g.gap_tier == 'High' %}tm-badge-copper{% else %}tm-badge-amber{% endif %}">
+                  {{ g.gap_score }} · {{ g.gap_tier }}
+                </span>
+              </td>
+              <td><span class="tm-code-pill">{{ g.req_code }}</span></td>
+              <td>
+                <div class="fw-bold">{{ g.title }}</div>
+                <div class="small text-secondary">{{ g.description }}</div>
+                <div class="small text-muted mt-1"><strong>Next step:</strong> {{ g.recommended_action }}</div>
+              </td>
+              <td><span class="tm-badge {{ g.priority|priority_badge }}">{{ g.priority }}</span></td>
+              <td><span class="tm-badge {{ g.coverage_status|coverage_badge }}">{{ g.coverage_status.replace('_', ' ')|title }}</span></td>
+              <td class="text-end text-nowrap">
+                {% if g.coverage_status == 'suggested' %}
+                  <a href="{{ url_for('coverage.coverage_matrix', project_id=project.id) }}" class="btn btn-sm btn-outline-primary">Confirm Suggestion</a>
+                {% else %}
+                  <a href="{{ url_for('test_cases.add_test_case', project_id=project.id, req_id=g.id) }}" class="btn btn-sm btn-primary">+ Create Test Case</a>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <div class="p-4 text-center text-success fw-semibold">
+        Zero uncovered gaps match this filter. All requirements have confirmed coverage.
+      </div>
+    {% endif %}
+  </div>
+{% endif %}
+{% endblock %}

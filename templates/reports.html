@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}Reports &amp; Exports — {{ project.name if project else 'TestMap' }}{% endblock %}
+{% block page_title %}Coverage &amp; Traceability Reports{% endblock %}
+{% block page_subtitle %}
+  {% if project %}
+    <p class="tm-page-subtitle">{{ project.code }} · Export PDF executive reports, multi-sheet Excel workbooks, or CSV matrices</p>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+{% if not project or not summary %}
+  <div class="tm-empty-state">
+    <h3 class="font-serif mb-2">No project selected</h3>
+    <a href="{{ url_for('projects.create') }}" class="btn btn-primary">Create Project</a>
+  </div>
+{% else %}
+  <div class="row g-3 mb-4">
+    <div class="col-md-4">
+      <div class="tm-card h-100">
+        <div class="tm-card-header">
+          <h3 class="tm-card-title">PDF Executive Report</h3>
+          <span class="tm-badge tm-badge-copper">ReportLab</span>
+        </div>
+        <div class="tm-card-body d-flex flex-column justify-content-between">
+          <p class="small text-secondary">
+            Clean printable PDF containing executive KPIs, category coverage breakdown, prioritized uncovered gaps, traceability matrix, and duplicate findings.
+          </p>
+          <form method="post" action="{{ url_for('reports.generate_report') }}" class="d-flex gap-2">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="project_id" value="{{ project.id }}">
+            <input type="hidden" name="format" value="pdf">
+            <button type="submit" name="download_now" value="1" class="btn btn-primary btn-sm flex-grow-1">Generate &amp; Download PDF</button>
+            <button type="submit" name="download_now" value="0" class="btn btn-outline-secondary btn-sm">Save</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="tm-card h-100">
+        <div class="tm-card-header">
+          <h3 class="tm-card-title">Multi-Sheet Excel Workbook</h3>
+          <span class="tm-badge tm-badge-sage">.XLSX</span>
+        </div>
+        <div class="tm-card-body d-flex flex-column justify-content-between">
+          <p class="small text-secondary">
+            Structured Excel export with 6 dedicated sheets: Summary, Traceability Matrix, Requirements, Test Cases, Uncovered Gaps, and Duplicate Tests.
+          </p>
+          <form method="post" action="{{ url_for('reports.generate_report') }}" class="d-flex gap-2">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="project_id" value="{{ project.id }}">
+            <input type="hidden" name="format" value="excel">
+            <button type="submit" name="download_now" value="1" class="btn btn-success btn-sm flex-grow-1">Generate &amp; Download XLSX</button>
+            <button type="submit" name="download_now" value="0" class="btn btn-outline-secondary btn-sm">Save</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="tm-card h-100">
+        <div class="tm-card-header">
+          <h3 class="tm-card-title">CSV Matrix &amp; Gaps</h3>
+          <span class="tm-badge tm-badge-taupe">.CSV</span>
+        </div>
+        <div class="tm-card-body d-flex flex-column justify-content-between">
+          <p class="small text-secondary">
+            Lightweight CSV exports for importing traceability links or prioritized uncovered gaps into issue trackers.
+          </p>
+          <div class="d-flex gap-2">
+            <form method="post" action="{{ url_for('reports.generate_report') }}" class="flex-grow-1">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="project_id" value="{{ project.id }}">
+              <input type="hidden" name="format" value="csv_matrix">
+              <button type="submit" name="download_now" value="1" class="btn btn-outline-secondary btn-sm w-100">Matrix CSV</button>
+            </form>
+            <form method="post" action="{{ url_for('reports.generate_report') }}" class="flex-grow-1">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="project_id" value="{{ project.id }}">
+              <input type="hidden" name="format" value="csv_gaps">
+              <button type="submit" name="download_now" value="1" class="btn btn-outline-secondary btn-sm w-100">Gaps CSV</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tm-card">
+    <div class="tm-card-header">
+      <h3 class="tm-card-title">Generated Report Archive</h3>
+    </div>
+    <div class="tm-card-body p-0">
+      {% if reports %}
+        <div class="table-responsive">
+          <table class="tm-table">
+            <thead>
+              <tr>
+                <th>Filename</th>
+                <th>Format</th>
+                <th>Size</th>
+                <th>Generated</th>
+                <th class="text-end">Download</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for r in reports %}
+                <tr>
+                  <td class="font-mono small fw-semibold">{{ r.filename }}</td>
+                  <td><span class="tm-badge tm-badge-taupe">{{ r.report_type }}</span></td>
+                  <td class="small">{{ r.file_size|format_bytes }}</td>
+                  <td class="small text-muted">{{ r.created_at|format_ts }}</td>
+                  <td class="text-end">
+                    <a href="{{ url_for('reports.download_report', report_id=r.id) }}" class="btn btn-sm btn-outline-primary">Download</a>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="p-4 text-center text-muted">No reports exported for this project yet.</div>
+      {% endif %}
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,251 @@
+{% extends "base.html" %}
+{% block title %}Coverage Analysis — {{ project.name if project else 'TestMap' }}{% endblock %}
+{% block page_title %}Coverage Analysis &amp; Version Comparison{% endblock %}
+{% block page_subtitle %}
+  {% if project %}
+    <p class="tm-page-subtitle">{{ project.code }} · Category metrics, orphan tests, change impact, and snapshot deltas</p>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+{% if not project or not summary %}
+  <div class="tm-empty-state">
+    <h3 class="font-serif mb-2">No project selected</h3>
+    <a href="{{ url_for('projects.create') }}" class="btn btn-primary">Create Project</a>
+  </div>
+{% else %}
+  {% set m = summary.metrics %}
+  <div data-chart-project-id="{{ project.id }}">
+    <!-- Category & Priority Breakdown + Trend -->
+    <div class="row g-3 mb-4">
+      <div class="col-lg-6">
+        <div class="tm-card h-100">
+          <div class="tm-card-header">
+            <h3 class="tm-card-title">Category-Wise Coverage</h3>
+          </div>
+          <div class="tm-card-body">
+            <div class="tm-chart-wrap mb-3">
+              <canvas id="tmCategoryBarChart"></canvas>
+            </div>
+            <div class="table-responsive">
+              <table class="tm-table">
+                <thead>
+                  <tr>
+                    <th>Category</th>
+                    <th>Total</th>
+                    <th>Covered</th>
+                    <th>Pending</th>
+                    <th>Uncovered</th>
+                    <th>Coverage</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for c in m.by_category %}
+                    <tr>
+                      <td class="fw-semibold">{{ c.category }}</td>
+                      <td>{{ c.total }}</td>
+                      <td>{{ c.covered }}</td>
+                      <td>{{ c.suggested + c.needs_review }}</td>
+                      <td>{{ c.uncovered }}</td>
+                      <td class="fw-bold">{{ c.coverage_pct }}%</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="tm-card h-100">
+          <div class="tm-card-header">
+            <h3 class="tm-card-title">Snapshot Coverage Trend &amp; Priority Health</h3>
+          </div>
+          <div class="tm-card-body">
+            <div class="tm-chart-wrap mb-3">
+              <canvas id="tmTrendChart"></canvas>
+            </div>
+            <div class="row g-2">
+              {% for pr in m.by_priority %}
+                <div class="col-6 col-md-3">
+                  <div class="p-2 border rounded text-center" style="background: var(--tm-surface-muted);">
+                    <div class="small fw-bold">{{ pr.priority }}</div>
+                    <div class="fs-5 font-serif fw-bold">{{ pr.coverage_pct }}%</div>
+                    <div class="small text-muted">{{ pr.covered }}/{{ pr.total }}</div>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Version-to-Version Coverage Comparison -->
+    <div class="tm-card mb-4">
+      <div class="tm-card-header">
+        <h3 class="tm-card-title">Compare Coverage Across Project Versions / Snapshots</h3>
+        <form method="post" action="{{ url_for('projects.create_snapshot', project_id=project.id) }}" class="d-flex gap-2">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="text" name="snapshot_label" class="form-control form-control-sm" placeholder="{{ project.version }} Checkpoint">
+          <button type="submit" class="btn btn-sm btn-outline-primary text-nowrap">+ Capture Snapshot</button>
+        </form>
+      </div>
+      <div class="tm-card-body">
+        {% if snapshots|length >= 2 %}
+          <form method="get" action="{{ url_for('coverage.coverage_analysis') }}" class="row g-2 align-items-end mb-4">
+            <input type="hidden" name="project_id" value="{{ project.id }}">
+            <div class="col-md-5">
+              <label class="form-label small fw-semibold">Baseline Snapshot (Version A)</label>
+              <select name="snap_a" class="form-select form-select-sm">
+                {% for s in snapshots %}
+                  <option value="{{ s.id }}" {% if snap_a_id == s.id %}selected{% endif %}>
+                    {{ s.snapshot_label }} ({{ s.project_version }} · {{ s.coverage_percentage }}%)
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-5">
+              <label class="form-label small fw-semibold">Target Snapshot (Version B)</label>
+              <select name="snap_b" class="form-select form-select-sm">
+                {% for s in snapshots %}
+                  <option value="{{ s.id }}" {% if snap_b_id == s.id %}selected{% endif %}>
+                    {{ s.snapshot_label }} ({{ s.project_version }} · {{ s.coverage_percentage }}%)
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-2">
+              <button type="submit" class="btn btn-sm btn-primary w-100">Compare</button>
+            </div>
+          </form>
+
+          {% if comparison %}
+            <div class="row g-3 mb-3">
+              <div class="col-md-3">
+                <div class="p-3 border rounded" style="background: var(--tm-surface-muted);">
+                  <div class="small text-muted">Coverage Delta</div>
+                  <div class="fs-4 font-serif fw-bold">
+                    {% if comparison.coverage_delta >= 0 %}+{% endif %}{{ comparison.coverage_delta }}%
+                  </div>
+                  <div class="small">{{ comparison.baseline.coverage_percentage }}% → {{ comparison.target.coverage_percentage }}%</div>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="p-3 border rounded" style="background: var(--tm-surface-muted);">
+                  <div class="small text-muted">Requirements Added</div>
+                  <div class="fs-4 font-serif fw-bold">{% if comparison.requirements_delta >= 0 %}+{% endif %}{{ comparison.requirements_delta }}</div>
+                  <div class="small">{{ comparison.baseline.total_requirements }} → {{ comparison.target.total_requirements }} total</div>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="p-3 border rounded" style="background: var(--tm-surface-muted);">
+                  <div class="small text-muted">Test Cases Delta</div>
+                  <div class="fs-4 font-serif fw-bold">{% if comparison.test_cases_delta >= 0 %}+{% endif %}{{ comparison.test_cases_delta }}</div>
+                  <div class="small">{{ comparison.baseline.total_test_cases }} → {{ comparison.target.total_test_cases }} tests</div>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="p-3 border rounded" style="background: var(--tm-surface-muted);">
+                  <div class="small text-muted">Pass Rate Delta</div>
+                  <div class="fs-4 font-serif fw-bold">{% if comparison.pass_rate_delta >= 0 %}+{% endif %}{{ comparison.pass_rate_delta }}%</div>
+                  <div class="small">{{ comparison.baseline.execution_pass_rate }}% → {{ comparison.target.execution_pass_rate }}%</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="row g-3 small">
+              <div class="col-md-4">
+                <div class="fw-bold mb-1">Newly Covered ({{ comparison.newly_covered|length }})</div>
+                {% for item in comparison.newly_covered %}
+                  <span class="tm-badge tm-badge-sage mb-1">{{ item.req_code }}</span>
+                {% else %}
+                  <span class="text-muted">None</span>
+                {% endfor %}
+              </div>
+              <div class="col-md-4">
+                <div class="fw-bold mb-1">Regressed / Needs Review ({{ comparison.regressed|length }})</div>
+                {% for item in comparison.regressed %}
+                  <span class="tm-badge tm-badge-crimson mb-1">{{ item.req_code }} ({{ item.to }})</span>
+                {% else %}
+                  <span class="text-muted">None</span>
+                {% endfor %}
+              </div>
+              <div class="col-md-4">
+                <div class="fw-bold mb-1">Newly Added Requirements ({{ comparison.newly_added|length }})</div>
+                {% for item in comparison.newly_added %}
+                  <span class="tm-badge tm-badge-amber mb-1">{{ item.req_code }} ({{ item.status_b }})</span>
+                {% else %}
+                  <span class="text-muted">None</span>
+                {% endfor %}
+              </div>
+            </div>
+          {% endif %}
+        {% else %}
+          <div class="small text-muted">Capture at least two snapshots of this project to inspect coverage deltas between versions.</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Change Impact & Orphan Test Cases -->
+    <div class="row g-3">
+      <div class="col-lg-6">
+        <div class="tm-card h-100">
+          <div class="tm-card-header">
+            <h3 class="tm-card-title">Requirement Change Impact Queue</h3>
+            <span class="tm-badge tm-badge-copper">{{ summary.impacted_mappings|length }} Impacted</span>
+          </div>
+          <div class="tm-card-body">
+            {% if summary.impacted_mappings %}
+              {% for m_item in summary.impacted_mappings %}
+                <div class="tm-impact-card mb-2 d-flex justify-content-between align-items-center gap-2">
+                  <div>
+                    <span class="tm-code-pill">{{ m_item.req_code }}</span> ↔ <span class="tm-code-pill">{{ m_item.tc_code }}</span>
+                    <div class="small fw-semibold mt-1">{{ m_item.req_title }}</div>
+                    <div class="small text-secondary">{{ m_item.reviewer_note }}</div>
+                  </div>
+                  <form method="post" action="{{ url_for('coverage.confirm_mapping_action') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="mapping_id" value="{{ m_item.id }}">
+                    <button type="submit" class="btn btn-sm btn-success text-nowrap">Re-Confirm</button>
+                  </form>
+                </div>
+              {% endfor %}
+            {% else %}
+              <div class="small text-muted">No edited requirements awaiting test re-verification.</div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="tm-card h-100">
+          <div class="tm-card-header">
+            <h3 class="tm-card-title">Unlinked / Orphan Test Cases</h3>
+            <span class="tm-badge tm-badge-taupe">{{ summary.orphan_test_cases|length }} Unlinked</span>
+          </div>
+          <div class="tm-card-body">
+            {% if summary.orphan_test_cases %}
+              <ul class="list-group list-group-flush">
+                {% for tc in summary.orphan_test_cases %}
+                  <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                    <div>
+                      <span class="tm-code-pill me-1">{{ tc.tc_code }}</span>
+                      <span class="fw-semibold">{{ tc.title }}</span>
+                      <div class="small text-muted">{{ tc.module }}</div>
+                    </div>
+                    <a href="{{ url_for('coverage.coverage_matrix', project_id=project.id) }}" class="btn btn-sm btn-outline-secondary">Link in Matrix</a>
+                  </li>
+                {% endfor %}
+              </ul>
+            {% else %}
+              <div class="small text-muted">Every active test case is mapped or suggested to at least one requirement.</div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

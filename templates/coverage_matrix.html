@@ -1,0 +1,272 @@
+{% extends "base.html" %}
+{% block title %}Coverage Matrix — {{ project.name if project else 'TestMap' }}{% endblock %}
+{% block page_title %}Requirement-to-Test Coverage Matrix{% endblock %}
+{% block page_subtitle %}
+  {% if project %}
+    <p class="tm-page-subtitle">{{ project.code }} · Click any cell to confirm, reject, or link test coverage (many-to-many)</p>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+{% if not project or not summary %}
+  <div class="tm-empty-state">
+    <h3 class="font-serif mb-2">No project selected</h3>
+    <a href="{{ url_for('projects.create') }}" class="btn btn-primary">Create Project</a>
+  </div>
+{% else %}
+  {% set m = summary.metrics %}
+
+  <!-- Compact Summary & Filter Strip -->
+  <div class="tm-filter-bar d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <span class="tm-badge tm-badge-sage">Confirmed: {{ m.coverage_percentage }}% ({{ m.covered_requirements }}/{{ m.total_requirements }})</span>
+      <span class="tm-badge tm-badge-amber">Pending Suggestions: {{ summary.pending_suggestions|length }}</span>
+      <span class="tm-badge tm-badge-crimson">Uncovered: {{ m.uncovered_requirements }}</span>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2 align-items-center">
+      <div class="btn-group btn-group-sm" role="group" aria-label="Matrix display mode">
+        <button type="button" id="tmBtnGridView" class="btn btn-primary">Matrix Grid</button>
+        <button type="button" id="tmBtnListView" class="btn btn-outline-secondary">Traceability List</button>
+      </div>
+      {% if summary.pending_suggestions %}
+        <form method="post" action="{{ url_for('coverage.batch_confirm') }}" class="d-inline">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="project_id" value="{{ project.id }}">
+          <button type="submit" class="btn btn-sm btn-success">Confirm High-Confidence Matches</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Filter + Manual Link Strip -->
+  <div class="row g-3 mb-3">
+    <div class="col-lg-6">
+      <form method="get" action="{{ url_for('coverage.coverage_matrix') }}" class="tm-card p-3 h-100 d-flex flex-wrap gap-2 align-items-center">
+        <input type="hidden" name="project_id" value="{{ project.id }}">
+        <input type="text" name="search" value="{{ search }}" class="form-control form-control-sm" style="max-width:200px;" placeholder="Filter requirement…">
+        <select name="status" class="form-select form-select-sm" style="width:auto;">
+          <option value="">All Coverage States</option>
+          <option value="covered" {% if status_filter == 'covered' %}selected{% endif %}>Confirmed Covered</option>
+          <option value="needs_review" {% if status_filter == 'needs_review' %}selected{% endif %}>Needs Review</option>
+          <option value="suggested" {% if status_filter == 'suggested' %}selected{% endif %}>Suggested Only</option>
+          <option value="uncovered" {% if status_filter == 'uncovered' %}selected{% endif %}>Uncovered</option>
+        </select>
+        <button type="submit" class="btn btn-sm btn-outline-secondary">Apply</button>
+      </form>
+    </div>
+
+    <div class="col-lg-6">
+      <form method="post" action="{{ url_for('coverage.create_manual_mapping') }}" class="tm-card p-3 h-100 d-flex flex-wrap gap-2 align-items-center">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="project_id" value="{{ project.id }}">
+        <select name="requirement_id" class="form-select form-select-sm" style="flex:1;min-width:145px;" required>
+          <option value="">Select Requirement…</option>
+          {% for r in summary.requirements %}
+            <option value="{{ r.id }}">{{ r.req_code }} — {{ r.title[:30] }}</option>
+          {% endfor %}
+        </select>
+        <select name="test_case_id" class="form-select form-select-sm" style="flex:1;min-width:145px;" required>
+          <option value="">Select Test Case…</option>
+          {% for tc in summary.test_cases %}
+            <option value="{{ tc.id }}">{{ tc.tc_code }} — {{ tc.title[:30] }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-sm btn-primary text-nowrap">+ Link Pair</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Suggested Review Queue -->
+  {% if summary.pending_suggestions %}
+    <div class="tm-card mb-4">
+      <div class="tm-card-header">
+        <h3 class="tm-card-title">Suggested Match Queue (Confirm or Reject Before Counting Coverage)</h3>
+        <span class="tm-badge tm-badge-amber">{{ summary.pending_suggestions|length }} Pending</span>
+      </div>
+      <div class="tm-card-body d-flex flex-column gap-2">
+        {% for s in summary.pending_suggestions %}
+          <div class="tm-suggestion-card d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+              <span class="tm-code-pill">{{ s.req_code }}</span>
+              <span class="fw-semibold mx-1">{{ s.req_title }}</span>
+              <span class="text-muted mx-1">↔</span>
+              <span class="tm-code-pill">{{ s.tc_code }}</span>
+              <span class="fw-semibold ms-1">{{ s.tc_title }}</span>
+              <div class="small text-secondary mt-1">
+                <strong>{{ (s.similarity_score * 100)|round|int }}% match</strong> · {{ s.match_reason }}
+              </div>
+            </div>
+            <div class="d-flex gap-2">
+              <form method="post" action="{{ url_for('coverage.confirm_mapping_action') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="mapping_id" value="{{ s.id }}">
+                <button type="submit" class="btn btn-sm btn-success">Confirm</button>
+              </form>
+              <form method="post" action="{{ url_for('coverage.reject_mapping_action') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="mapping_id" value="{{ s.id }}">
+                <button type="submit" class="btn btn-sm btn-outline-danger">Reject</button>
+              </form>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+
+  <!-- View 1: Interactive Many-to-Many Grid -->
+  <div id="tmMatrixGridPane">
+    {% if matrix.requirements and matrix.test_cases %}
+      <div class="tm-matrix-scroll mb-4">
+        <table class="tm-matrix-table">
+          <thead>
+            <tr>
+              <th class="tm-matrix-sticky-col">Requirement</th>
+              <th>Status</th>
+              {% for tc in matrix.test_cases %}
+                <th class="text-center" title="{{ tc.title }}">
+                  <div class="font-mono">{{ tc.tc_code }}</div>
+                  <div class="small fw-normal text-muted" style="max-width:105px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ tc.title }}</div>
+                </th>
+              {% endfor %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in matrix.requirements %}
+              <tr>
+                <td class="tm-matrix-sticky-col">
+                  <span class="tm-code-pill me-1">{{ r.req_code }}</span>
+                  <span class="fw-semibold">{{ r.title }}</span>
+                  <div class="small text-muted">{{ r.category }} · {{ r.priority }}</div>
+                </td>
+                <td class="text-nowrap">
+                  <span class="tm-badge {{ r.coverage_status|coverage_badge }}">
+                    {{ r.coverage_status.replace('_', ' ')|title }}
+                  </span>
+                </td>
+                {% for tc in matrix.test_cases %}
+                  {% set cell = matrix.cell_map.get(r.id ~ ':' ~ tc.id) %}
+                  <td class="tm-matrix-cell">
+                    {% if cell %}
+                      <button type="button"
+                        class="tm-cell-btn is-{{ cell.mapping_type }} js-matrix-cell-btn"
+                        data-project-id="{{ project.id }}"
+                        data-req-id="{{ r.id }}"
+                        data-tc-id="{{ tc.id }}"
+                        data-req-code="{{ r.req_code }}"
+                        data-tc-code="{{ tc.tc_code }}"
+                        data-mapping-id="{{ cell.id }}"
+                        data-status="{{ cell.mapping_type }}"
+                        data-score="{{ cell.similarity_score }}"
+                        data-reason="{{ cell.match_reason }}">
+                        {% if cell.mapping_type == 'confirmed' %}
+                          ✓ Confirmed
+                        {% elif cell.mapping_type == 'needs_review' %}
+                          ! Review
+                        {% elif cell.mapping_type == 'suggested' %}
+                          ? {{ (cell.similarity_score * 100)|round|int }}%
+                        {% else %}
+                          ✕ Rejected
+                        {% endif %}
+                      </button>
+                    {% else %}
+                      <button type="button"
+                        class="tm-cell-btn js-matrix-cell-btn"
+                        data-project-id="{{ project.id }}"
+                        data-req-id="{{ r.id }}"
+                        data-tc-id="{{ tc.id }}"
+                        data-req-code="{{ r.req_code }}"
+                        data-tc-code="{{ tc.tc_code }}"
+                        data-status="unlinked">
+                        + Link
+                      </button>
+                    {% endif %}
+                  </td>
+                {% endfor %}
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="tm-empty-state mb-4">
+        <p class="mb-2">Add at least one requirement and one test case to render the matrix grid.</p>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- View 2: Requirement-Centric Traceability List -->
+  <div id="tmMatrixListPane" class="d-none">
+    <div class="tm-table-wrap mb-4">
+      <table class="tm-table">
+        <thead>
+          <tr>
+            <th>Requirement</th>
+            <th>Coverage</th>
+            <th>Confirmed Tests</th>
+            <th>Needs Review</th>
+            <th>Suggested Matches</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in matrix.requirements %}
+            <tr>
+              <td>
+                <span class="tm-code-pill me-1">{{ r.req_code }}</span>
+                <span class="fw-semibold">{{ r.title }}</span>
+              </td>
+              <td><span class="tm-badge {{ r.coverage_status|coverage_badge }}">{{ r.coverage_status.replace('_', ' ')|title }}</span></td>
+              <td>
+                {% for m in r.confirmed_mappings %}
+                  <span class="tm-badge tm-badge-sage mb-1">{{ m.tc_code }}</span>
+                {% else %}
+                  <span class="text-muted small">—</span>
+                {% endfor %}
+              </td>
+              <td>
+                {% for m in r.needs_review_mappings %}
+                  <span class="tm-badge tm-badge-copper mb-1">{{ m.tc_code }}</span>
+                {% else %}
+                  <span class="text-muted small">—</span>
+                {% endfor %}
+              </td>
+              <td>
+                {% for m in r.suggested_mappings %}
+                  <span class="tm-badge tm-badge-amber mb-1">{{ m.tc_code }} ({{ (m.similarity_score * 100)|round|int }}%)</span>
+                {% else %}
+                  <span class="text-muted small">—</span>
+                {% endfor %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Interactive Matrix Cell Modal -->
+  <div class="modal fade" id="tmCellModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title font-mono" id="tmCellModalTitle">Mapping Inspector</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div id="tmCellModalMeta" class="small mb-3"></div>
+          <label class="form-label small fw-semibold" for="tmCellReviewerNote">Reviewer Note (optional)</label>
+          <input type="text" id="tmCellReviewerNote" class="form-control form-control-sm" placeholder="e.g. Verified assertion against spec v2.1">
+        </div>
+        <div class="modal-footer justify-content-between">
+          <div>
+            <button type="button" id="tmCellRemoveBtn" class="btn btn-sm btn-outline-secondary">Unlink</button>
+            <button type="button" id="tmCellRejectBtn" class="btn btn-sm btn-outline-danger">Reject Match</button>
+          </div>
+          <button type="button" id="tmCellConfirmBtn" class="btn btn-sm btn-success">Confirm Coverage</button>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

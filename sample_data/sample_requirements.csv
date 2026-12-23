@@ -1,0 +1,6 @@
+req_id,title,description,category,priority
+REQ-01,User registration,User should be able to register,Authentication & Access,Critical
+REQ-02,User login,User should be able to log in,Authentication & Access,Critical
+REQ-03,Password reset,User should be able to reset password,Authentication & Access,High
+REQ-04,Profile update,User should be able to update profile,Account Management,Medium
+REQ-05,User logout,User should be able to log out,Authentication & Access,High

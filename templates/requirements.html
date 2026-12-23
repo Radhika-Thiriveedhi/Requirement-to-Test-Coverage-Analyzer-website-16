@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}Requirements — {{ project.name if project else 'TestMap' }}{% endblock %}
+{% block page_title %}Requirements Register{% endblock %}
+{% block page_subtitle %}
+  {% if project %}
+    <p class="tm-page-subtitle">{{ project.code }} · {{ requirements|length }} requirement(s) shown</p>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+{% if not project %}
+  <div class="tm-empty-state">
+    <h3 class="font-serif mb-2">No project selected</h3>
+    <a href="{{ url_for('projects.create') }}" class="btn btn-primary">Create Project</a>
+  </div>
+{% else %}
+  {% if impact_count %}
+    <div class="tm-impact-card mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <div>
+        <strong>Change Impact Alert:</strong> {{ impact_count }} requirement(s) were modified after test mappings were confirmed. Review and re-verify linked tests below.
+      </div>
+      <a href="{{ url_for('requirements.list_requirements', project_id=project.id, coverage='needs_review') }}" class="btn btn-sm btn-outline-danger">Show Flagged Only</a>
+    </div>
+  {% endif %}
+
+  <div class="tm-filter-bar d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <form method="get" action="{{ url_for('requirements.list_requirements') }}" class="d-flex flex-wrap gap-2 align-items-center flex-grow-1">
+      <input type="hidden" name="project_id" value="{{ project.id }}">
+      <input type="text" name="search" value="{{ filters.search }}" class="form-control form-control-sm" style="max-width:220px;" placeholder="Search ID or wording…">
+      <select name="category" class="form-select form-select-sm" style="width:auto;">
+        <option value="">All Categories</option>
+        {% for c in categories %}
+          <option value="{{ c }}" {% if filters.category == c %}selected{% endif %}>{{ c }}</option>
+        {% endfor %}
+      </select>
+      <select name="priority" class="form-select form-select-sm" style="width:auto;">
+        <option value="">All Priorities</option>
+        {% for p in priorities %}
+          <option value="{{ p }}" {% if filters.priority == p %}selected{% endif %}>{{ p }}</option>
+        {% endfor %}
+      </select>
+      <select name="coverage" class="form-select form-select-sm" style="width:auto;">
+        <option value="">All Coverage States</option>
+        <option value="covered" {% if filters.coverage == 'covered' %}selected{% endif %}>Covered</option>
+        <option value="needs_review" {% if filters.coverage == 'needs_review' %}selected{% endif %}>Needs Review</option>
+        <option value="suggested" {% if filters.coverage == 'suggested' %}selected{% endif %}>Suggested Only</option>
+        <option value="uncovered" {% if filters.coverage == 'uncovered' %}selected{% endif %}>Uncovered</option>
+      </select>
+      <button type="submit" class="btn btn-sm btn-outline-secondary">Filter</button>
+    </form>
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('upload.upload_requirements', project_id=project.id) }}" class="btn btn-sm btn-outline-secondary">Upload File</a>
+      <a href="{{ url_for('requirements.add_requirement', project_id=project.id) }}" class="btn btn-sm btn-primary">+ Add Requirement</a>
+    </div>
+  </div>
+
+  <div class="tm-table-wrap">
+    {% if requirements %}
+      <table class="tm-table">
+        <thead>
+          <tr>
+            <th>Req ID</th>
+            <th>Specification</th>
+            <th>Category</th>
+            <th>Priority</th>
+            <th>Coverage Status</th>
+            <th>Linked Tests</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in requirements %}
+            <tr>
+              <td>
+                <span class="tm-code-pill">{{ r.req_code }}</span>
+                <div class="small font-mono text-muted mt-1">v{{ r.version }}</div>
+              </td>
+              <td style="min-width:260px;">
+                <div class="fw-bold">{{ r.title }}</div>
+                <div class="small text-secondary">{{ r.description }}</div>
+                {% if r.impact_flag %}
+                  <div class="small text-danger fw-semibold mt-1">
+                    Changed: {{ r.change_note or 'Requirement text updated; re-verify tests' }}
+                  </div>
+                {% endif %}
+              </td>
+              <td><span class="small">{{ r.category }}</span></td>
+              <td><span class="tm-badge {{ r.priority|priority_badge }}">{{ r.priority }}</span></td>
+              <td>
+                <span class="tm-badge {{ r.coverage_status|coverage_badge }}">
+                  {{ r.coverage_status.replace('_', ' ')|title }}
+                </span>
+                <div class="small text-muted mt-1">{{ r.verification_state }}</div>
+              </td>
+              <td>
+                {% for m in r.confirmed_mappings %}
+                  <span class="tm-badge tm-badge-sage mb-1">{{ m.tc_code }}</span>
+                {% endfor %}
+                {% for m in r.needs_review_mappings %}
+                  <span class="tm-badge tm-badge-copper mb-1">{{ m.tc_code }} (Review)</span>
+                {% endfor %}
+                {% for m in r.suggested_mappings %}
+                  <span class="tm-badge tm-badge-amber mb-1">{{ m.tc_code }} ({{ (m.similarity_score * 100)|round|int }}%?)</span>
+                {% endfor %}
+                {% if not r.active_mappings %}
+                  <span class="small text-muted">— None —</span>
+                {% endif %}
+              </td>
+              <td class="text-end text-nowrap">
+                {% if r.impact_flag or r.needs_review_mappings %}
+                  <form method="post" action="{{ url_for('requirements.resolve_impact', req_id=r.id) }}" class="d-inline">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-sm btn-outline-success">Mark Reviewed</button>
+                  </form>
+                {% endif %}
+                <a href="{{ url_for('requirements.edit_requirement', req_id=r.id) }}" class="btn btn-sm btn-outline-secondary">Edit</a>
+                <form method="post" action="{{ url_for('requirements.remove_requirement', req_id=r.id) }}" class="d-inline" onsubmit="return confirm('Remove {{ r.req_code }}?');">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <div class="p-4 text-center text-muted">
+        No requirements match these filters. <a href="{{ url_for('requirements.add_requirement', project_id=project.id) }}">Add one manually</a> or <a href="{{ url_for('upload.upload_requirements', project_id=project.id) }}">upload a spec</a>.
+      </div>
+    {% endif %}
+  </div>
+{% endif %}
+{% endblock %}

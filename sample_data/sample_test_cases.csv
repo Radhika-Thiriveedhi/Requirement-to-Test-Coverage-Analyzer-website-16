@@ -1,0 +1,5 @@
+tc_id,title,description,steps,expected_result,module,execution_status
+TC-01,Verify user registration,Verify user registration with valid email and password,1. Open registration page; 2. Enter email and password; 3. Submit,New account is created and confirmation displays,Authentication,Passed
+TC-02,Verify login with valid credentials,Verify login with valid credentials and active user account,1. Open login form; 2. Enter valid credentials; 3. Click Sign In,User is authenticated and redirected to dashboard,Authentication,Passed
+TC-03,Verify password reset,Verify password reset flow via recovery email token,1. Click Forgot Password; 2. Enter email; 3. Submit new password,Password updates cleanly and old password is rejected,Authentication,Passed
+TC-04,Verify profile update,Verify profile update saves display name and contact phone,1. Open Profile settings; 2. Edit display name; 3. Save changes,Updated profile details persist after page reload,Account Management,Not Run

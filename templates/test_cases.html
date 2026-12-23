@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Test Cases — {{ project.name if project else 'TestMap' }}{% endblock %}
+{% block page_title %}Test Cases Suite{% endblock %}
+{% block page_subtitle %}
+  {% if project %}
+    <p class="tm-page-subtitle">{{ project.code }} · {{ test_cases|length }} test case(s) shown</p>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+{% if not project %}
+  <div class="tm-empty-state">
+    <h3 class="font-serif mb-2">No project selected</h3>
+    <a href="{{ url_for('projects.create') }}" class="btn btn-primary">Create Project</a>
+  </div>
+{% else %}
+  <div class="tm-filter-bar d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <form method="get" action="{{ url_for('test_cases.list_test_cases') }}" class="d-flex flex-wrap gap-2 align-items-center flex-grow-1">
+      <input type="hidden" name="project_id" value="{{ project.id }}">
+      <input type="text" name="search" value="{{ filters.search }}" class="form-control form-control-sm" style="max-width:220px;" placeholder="Search TC ID, title, or steps…">
+      <select name="module" class="form-select form-select-sm" style="width:auto;">
+        <option value="">All Modules</option>
+        {% for m in modules %}
+          <option value="{{ m }}" {% if filters.module == m %}selected{% endif %}>{{ m }}</option>
+        {% endfor %}
+      </select>
+      <select name="status" class="form-select form-select-sm" style="width:auto;">
+        <option value="">All Execution States</option>
+        {% for st in execution_statuses %}
+          <option value="{{ st }}" {% if filters.status == st %}selected{% endif %}>{{ st }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-sm btn-outline-secondary">Filter</button>
+    </form>
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('upload.upload_requirements', project_id=project.id) }}" class="btn btn-sm btn-outline-secondary">Import Test File</a>
+      <a href="{{ url_for('test_cases.add_test_case', project_id=project.id) }}" class="btn btn-sm btn-primary">+ Add Test Case</a>
+    </div>
+  </div>
+
+  <div class="tm-table-wrap">
+    {% if test_cases %}
+      <table class="tm-table">
+        <thead>
+          <tr>
+            <th>Test ID</th>
+            <th>Scenario &amp; Steps</th>
+            <th>Module</th>
+            <th>Linked Requirements</th>
+            <th>Execution Status</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for tc in test_cases %}
+            <tr>
+              <td><span class="tm-code-pill">{{ tc.tc_code }}</span></td>
+              <td style="min-width:260px;">
+                <div class="fw-bold">{{ tc.title }}</div>
+                {% if tc.description and tc.description != tc.title %}
+                  <div class="small text-secondary">{{ tc.description }}</div>
+                {% endif %}
+                {% if tc.expected_result %}
+                  <div class="small text-muted mt-1"><strong>Expected:</strong> {{ tc.expected_result }}</div>
+                {% endif %}
+              </td>
+              <td><span class="small">{{ tc.module }}</span></td>
+              <td>
+                {% for m in tc.confirmed_links %}
+                  <span class="tm-badge tm-badge-sage mb-1">{{ m.req_code }}</span>
+                {% endfor %}
+                {% for m in tc.suggested_links %}
+                  <span class="tm-badge tm-badge-amber mb-1">{{ m.req_code }} (?)</span>
+                {% endfor %}
+                {% if not tc.linked_mappings %}
+                  <span class="small text-muted">Unlinked</span>
+                {% endif %}
+              </td>
+              <td>
+                <select class="form-select form-select-sm tm-status-select js-exec-status-select mb-1" data-tc-id="{{ tc.id }}" aria-label="Execution status for {{ tc.tc_code }}">
+                  {% for st in execution_statuses %}
+                    <option value="{{ st }}" {% if tc.execution_status == st %}selected{% endif %}>{{ st }}</option>
+                  {% endfor %}
+                </select>
+                <span class="tm-badge {{ tc.execution_status|execution_badge }}" data-exec-badge="{{ tc.id }}">{{ tc.execution_status }}</span>
+              </td>
+              <td class="text-end text-nowrap">
+                <a href="{{ url_for('test_cases.edit_test_case', tc_id=tc.id) }}" class="btn btn-sm btn-outline-secondary">Edit</a>
+                <form method="post" action="{{ url_for('test_cases.remove_test_case', tc_id=tc.id) }}" class="d-inline" onsubmit="return confirm('Delete {{ tc.tc_code }}?');">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <div class="p-4 text-center text-muted">No test cases found. Add one manually or upload a suite.</div>
+    {% endif %}
+  </div>
+{% endif %}
+{% endblock %}

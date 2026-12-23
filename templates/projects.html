@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Projects — TestMap{% endblock %}
+{% block page_title %}Projects Directory{% endblock %}
+{% block page_subtitle %}<p class="tm-page-subtitle">Organize software releases, requirement baselines, and isolated test suites.</p>{% endblock %}
+
+{% block content %}
+<div class="tm-filter-bar d-flex flex-wrap justify-content-between align-items-center gap-2">
+  <form method="get" action="{{ url_for('projects.list_all_projects') }}" class="d-flex gap-2 flex-grow-1" style="max-width:420px;">
+    <input type="text" name="search" value="{{ search }}" class="form-control form-control-sm" placeholder="Filter by code, name, or QA owner…">
+    <button type="submit" class="btn btn-sm btn-outline-secondary">Filter</button>
+    {% if search %}
+      <a href="{{ url_for('projects.list_all_projects') }}" class="btn btn-sm btn-outline-secondary">Clear</a>
+    {% endif %}
+  </form>
+  <a href="{{ url_for('projects.create') }}" class="btn btn-sm btn-primary">+ Create New Project</a>
+</div>
+
+{% if filtered_projects %}
+  <div class="row g-3">
+    {% for p in filtered_projects %}
+      <div class="col-md-6 col-xl-4">
+        <div class="tm-card h-100 d-flex flex-column">
+          <div class="tm-card-header">
+            <div class="d-flex align-items-center gap-2">
+              <span class="tm-code-pill">{{ p.code }}</span>
+              <span class="font-mono small text-muted">{{ p.version }}</span>
+            </div>
+            <span class="tm-badge {% if p.status == 'Active' %}tm-badge-sage{% elif p.status == 'In Review' %}tm-badge-amber{% else %}tm-badge-taupe{% endif %}">
+              {{ p.status }}
+            </span>
+          </div>
+          <div class="tm-card-body flex-grow-1 d-flex flex-column justify-content-between">
+            <div>
+              <h3 class="h6 fw-bold mb-1">
+                <a href="{{ url_for('projects.details', project_id=p.id) }}" class="text-decoration-none text-dark">{{ p.name }}</a>
+              </h3>
+              <div class="small text-muted mb-2">Owner: {{ p.owner }}</div>
+              <p class="small text-secondary mb-3">{{ p.description or 'No project summary added yet.' }}</p>
+            </div>
+
+            <div>
+              {% set cov = p.latest_coverage if p.latest_coverage is not none else 0 %}
+              <div class="d-flex justify-content-between small mb-1">
+                <span class="text-muted">Latest Coverage</span>
+                <span class="fw-bold">{{ cov }}%</span>
+              </div>
+              <div class="tm-progress mb-3">
+                <div class="tm-progress-bar-sage h-100" style="width: {{ cov }}%;"></div>
+              </div>
+              <div class="d-flex justify-content-between align-items-center small text-muted mb-3">
+                <span>{{ p.requirement_count }} Requirements</span>
+                <span>{{ p.test_case_count }} Test Cases</span>
+              </div>
+              <div class="d-flex gap-2">
+                <a href="{{ url_for('main.dashboard', project_id=p.id) }}" class="btn btn-sm btn-primary flex-grow-1">Open Dashboard</a>
+                <a href="{{ url_for('projects.details', project_id=p.id) }}" class="btn btn-sm btn-outline-secondary">Details</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="tm-empty-state">
+    <h3 class="font-serif mb-2">No matching projects</h3>
+    <p class="text-muted mb-3">Create a fresh project workspace to track requirements and test cases.</p>
+    <a href="{{ url_for('projects.create') }}" class="btn btn-primary">Create Project</a>
+  </div>
+{% endif %}
+{% endblock %}

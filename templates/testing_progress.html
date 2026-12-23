@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block title %}Testing Progress — {{ project.name if project else 'TestMap' }}{% endblock %}
+{% block page_title %}Test Execution Progress{% endblock %}
+{% block page_subtitle %}
+  {% if project %}
+    <p class="tm-page-subtitle">{{ project.code }} · Track Passed, Failed, Blocked, and Not Run execution readiness</p>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+{% if not project or not summary %}
+  <div class="tm-empty-state">
+    <h3 class="font-serif mb-2">No project selected</h3>
+    <a href="{{ url_for('projects.create') }}" class="btn btn-primary">Create Project</a>
+  </div>
+{% else %}
+  {% set ex = summary.execution %}
+  <div data-chart-project-id="{{ project.id }}">
+    <div class="tm-kpi-grid mb-4">
+      <div class="tm-kpi-card accent-sage">
+        <div class="tm-kpi-label">Passed</div>
+        <div class="tm-kpi-value">{{ ex.passed_count }}</div>
+        <div class="tm-kpi-meta">Pass rate: <span id="tmLivePassRate" class="fw-bold">{{ ex.execution_pass_rate }}%</span> of executed</div>
+      </div>
+      <div class="tm-kpi-card accent-crimson">
+        <div class="tm-kpi-label">Failed</div>
+        <div class="tm-kpi-value">{{ ex.failed_count }}</div>
+        <div class="tm-kpi-meta">Requires defect triage or re-test</div>
+      </div>
+      <div class="tm-kpi-card accent-amber">
+        <div class="tm-kpi-label">Blocked</div>
+        <div class="tm-kpi-value">{{ ex.blocked_count }}</div>
+        <div class="tm-kpi-meta">Waiting on environment or dependency</div>
+      </div>
+      <div class="tm-kpi-card accent-copper">
+        <div class="tm-kpi-label">Execution Progress</div>
+        <div class="tm-kpi-value" id="tmLiveProgressRate">{{ ex.execution_progress_rate }}%</div>
+        <div class="tm-kpi-meta">{{ ex.executed_count }} of {{ ex.total_test_cases }} tests run ({{ ex.not_run_count }} Not Run)</div>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+      <div class="col-lg-5">
+        <div class="tm-card h-100">
+          <div class="tm-card-header">
+            <h3 class="tm-card-title">Execution Distribution</h3>
+          </div>
+          <div class="tm-card-body">
+            <div class="tm-chart-wrap">
+              <canvas id="tmExecutionChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-7">
+        <div class="tm-card h-100">
+          <div class="tm-card-header">
+            <h3 class="tm-card-title">Module Readiness Breakdown</h3>
+          </div>
+          <div class="tm-card-body p-0">
+            <div class="table-responsive">
+              <table class="tm-table">
+                <thead>
+                  <tr>
+                    <th>Module</th>
+                    <th>Total</th>
+                    <th>Passed</th>
+                    <th>Failed</th>
+                    <th>Blocked</th>
+                    <th>Not Run</th>
+                    <th>Pass Rate</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for mod in ex.by_module %}
+                    <tr>
+                      <td class="fw-semibold">{{ mod.module }}</td>
+                      <td>{{ mod.total }}</td>
+                      <td><span class="tm-badge tm-badge-sage">{{ mod.Passed }}</span></td>
+                      <td><span class="tm-badge tm-badge-crimson">{{ mod.Failed }}</span></td>
+                      <td><span class="tm-badge tm-badge-amber">{{ mod.Blocked }}</span></td>
+                      <td><span class="tm-badge tm-badge-taupe">{{ mod['Not Run'] }}</span></td>
+                      <td class="fw-bold">{{ mod.pass_rate_pct }}%</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tm-card">
+      <div class="tm-card-header">
+        <h3 class="tm-card-title">Quick Execution Runner</h3>
+        <span class="small text-muted">Change status inline to update live progress</span>
+      </div>
+      <div class="tm-card-body p-0">
+        <div class="table-responsive">
+          <table class="tm-table">
+            <thead>
+              <tr>
+                <th>Test ID</th>
+                <th>Title</th>
+                <th>Module</th>
+                <th>Status</th>
+                <th>Updated</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for tc in summary.test_cases %}
+                <tr>
+                  <td><span class="tm-code-pill">{{ tc.tc_code }}</span></td>
+                  <td class="fw-semibold">{{ tc.title }}</td>
+                  <td class="small">{{ tc.module }}</td>
+                  <td>
+                    <select class="form-select form-select-sm tm-status-select js-exec-status-select d-inline-block" data-tc-id="{{ tc.id }}">
+                      {% for st in execution_statuses %}
+                        <option value="{{ st }}" {% if tc.execution_status == st %}selected{% endif %}>{{ st }}</option>
+                      {% endfor %}
+                    </select>
+                    <span class="tm-badge {{ tc.execution_status|execution_badge }} ms-1" data-exec-badge="{{ tc.id }}">{{ tc.execution_status }}</span>
+                  </td>
+                  <td class="small text-muted">{{ tc.executed_at|format_ts if tc.executed_at else 'Not yet run' }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

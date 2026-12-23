@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}{{ project.name }} — Project Details{% endblock %}
+{% block page_title %}{{ project.name }}{% endblock %}
+{% block page_subtitle %}<p class="tm-page-subtitle"><span class="font-mono">{{ project.code }}</span> · {{ project.version }} · Updated {{ project.updated_at|format_ts }}</p>{% endblock %}
+
+{% block content %}
+{% set m = summary.metrics %}
+<div class="row g-3 mb-4">
+  <div class="col-lg-7">
+    <div class="tm-card h-100">
+      <div class="tm-card-header">
+        <h3 class="tm-card-title">Project Settings</h3>
+        <span class="tm-badge tm-badge-sage">{{ project.status }}</span>
+      </div>
+      <div class="tm-card-body">
+        <form method="post" action="{{ url_for('projects.edit', project_id=project.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="row g-3">
+            <div class="col-md-8">
+              <label class="form-label fw-semibold">Project Name</label>
+              <input type="text" name="name" value="{{ project.name }}" class="form-control" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Version</label>
+              <input type="text" name="version" value="{{ project.version }}" class="form-control font-mono">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">QA Lead / Owner</label>
+              <input type="text" name="owner" value="{{ project.owner }}" class="form-control">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Lifecycle Status</label>
+              <select name="status" class="form-select">
+                {% for st in statuses %}
+                  <option value="{{ st }}" {% if project.status == st %}selected{% endif %}>{{ st }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold">Description</label>
+              <textarea name="description" rows="3" class="form-control">{{ project.description }}</textarea>
+            </div>
+          </div>
+          <div class="d-flex justify-content-between align-items-center mt-3">
+            <button type="submit" class="btn btn-primary btn-sm">Save Project Changes</button>
+          </div>
+        </form>
+        <hr class="my-3">
+        <form method="post" action="{{ url_for('projects.remove', project_id=project.id) }}" onsubmit="return confirm('Delete project {{ project.name }} and all its requirements/test cases?');">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-outline-danger btn-sm">Delete Project</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="tm-card mb-3">
+      <div class="tm-card-header">
+        <h3 class="tm-card-title">Live Coverage Summary</h3>
+      </div>
+      <div class="tm-card-body">
+        <div class="d-flex justify-content-between align-items-baseline mb-2">
+          <span class="fs-2 fw-bold font-serif">{{ m.coverage_percentage }}%</span>
+          <span class="small text-muted">{{ m.covered_requirements }} of {{ m.total_requirements }} requirements covered</span>
+        </div>
+        <div class="tm-progress mb-3">
+          <div class="tm-progress-bar-sage h-100" style="width: {{ m.coverage_percentage }}%;"></div>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="{{ url_for('upload.upload_requirements', project_id=project.id) }}" class="btn btn-sm btn-primary">Upload Files</a>
+          <a href="{{ url_for('coverage.coverage_matrix', project_id=project.id) }}" class="btn btn-sm btn-outline-secondary">Matrix</a>
+          <a href="{{ url_for('coverage.coverage_analysis', project_id=project.id) }}" class="btn btn-sm btn-outline-secondary">Compare Versions</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="tm-card">
+      <div class="tm-card-header">
+        <h3 class="tm-card-title">Capture Baseline Snapshot</h3>
+      </div>
+      <div class="tm-card-body">
+        <form method="post" action="{{ url_for('projects.create_snapshot', project_id=project.id) }}" class="d-flex gap-2">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="text" name="snapshot_label" class="form-control form-control-sm" placeholder="{{ project.version }} Checkpoint">
+          <button type="submit" class="btn btn-sm btn-success text-nowrap">Save Snapshot</button>
+        </form>
+        <div class="small text-muted mt-2">Snapshots enable version-to-version coverage comparisons.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="tm-card">
+  <div class="tm-card-header">
+    <h3 class="tm-card-title">Saved Coverage Snapshots</h3>
+    <a href="{{ url_for('coverage.coverage_analysis', project_id=project.id) }}" class="small fw-semibold text-decoration-none">Compare snapshots →</a>
+  </div>
+  <div class="tm-card-body p-0">
+    {% if snapshots %}
+      <div class="table-responsive">
+        <table class="tm-table">
+          <thead>
+            <tr>
+              <th>Label</th>
+              <th>Version</th>
+              <th>Coverage</th>
+              <th>Reqs (Cov / Uncov)</th>
+              <th>Test Cases</th>
+              <th>Pass Rate</th>
+              <th>Captured</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in snapshots %}
+              <tr>
+                <td class="fw-semibold">{{ s.snapshot_label }}</td>
+                <td><span class="tm-code-pill">{{ s.project_version }}</span></td>
+                <td class="fw-bold">{{ s.coverage_percentage }}%</td>
+                <td>{{ s.total_requirements }} ({{ s.covered_requirements }} / {{ s.uncovered_requirements }})</td>
+                <td>{{ s.total_test_cases }}</td>
+                <td>{{ s.execution_pass_rate }}%</td>
+                <td class="small text-muted">{{ s.created_at|format_ts }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="p-4 text-center text-muted">No snapshots captured yet.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

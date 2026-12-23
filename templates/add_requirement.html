@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit ' ~ editing.req_code if editing else 'Add Requirement' }} — TestMap{% endblock %}
+{% block page_title %}{{ 'Edit Requirement ' ~ editing.req_code if editing else 'Add Requirement' }}{% endblock %}
+{% block page_subtitle %}
+  {% if project %}
+    <p class="tm-page-subtitle">{{ project.code }} · {{ project.name }}</p>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="tm-card">
+      <div class="tm-card-header">
+        <h3 class="tm-card-title">{{ 'Update Specification' if editing else 'New Software Requirement' }}</h3>
+        {% if editing %}
+          <span class="tm-badge tm-badge-amber">Editing v{{ editing.version }}</span>
+        {% endif %}
+      </div>
+      <div class="tm-card-body">
+        <form method="post" action="{{ url_for('requirements.edit_requirement', req_id=editing.id) if editing else url_for('requirements.add_requirement') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="project_id" value="{{ project.id }}">
+
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Requirement ID</label>
+              <input type="text" name="req_code" value="{{ form_data.get('req_code', suggested_code) }}" class="form-control font-mono" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Category</label>
+              <input type="text" name="category" value="{{ form_data.get('category', 'Functional') }}" class="form-control" placeholder="Authentication & Access">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Priority</label>
+              <select name="priority" class="form-select">
+                {% for prio in priorities %}
+                  <option value="{{ prio }}" {% if form_data.get('priority', 'Medium') == prio %}selected{% endif %}>{{ prio }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold">Requirement Title <span class="text-danger">*</span></label>
+              <input type="text" name="title" value="{{ form_data.get('title', '') }}" class="form-control" placeholder="e.g. User should be able to log out" required>
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold">Full Requirement Description <span class="text-danger">*</span></label>
+              <textarea name="description" rows="4" class="form-control" placeholder="Describe expected behavior, constraints, and acceptance conditions…" required>{{ form_data.get('description', '') }}</textarea>
+            </div>
+            {% if editing %}
+              <div class="col-12">
+                <label class="form-label fw-semibold">Change Note (for Change Impact Audit)</label>
+                <input type="text" name="change_note" value="{{ form_data.get('change_note', '') }}" class="form-control" placeholder="Why was this requirement updated?">
+                <div class="form-text">Modifying title or description automatically flags confirmed test links as <em>Needs Review</em>.</div>
+              </div>
+            {% endif %}
+          </div>
+
+          <div class="d-flex justify-content-end gap-2 mt-4">
+            <a href="{{ url_for('requirements.list_requirements', project_id=project.id) }}" class="btn btn-outline-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary">{{ 'Save Changes & Check Impact' if editing else 'Save Requirement' }}</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Duplicate Tests — {{ project.name if project else 'TestMap' }}{% endblock %}
+{% block page_title %}Duplicate &amp; Overlapping Test Detection{% endblock %}
+{% block page_subtitle %}
+  {% if project %}
+    <p class="tm-page-subtitle">{{ project.code }} · Identify redundant scenarios, consolidate maintenance, or dismiss intentional variants</p>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+{% if not project or not summary %}
+  <div class="tm-empty-state">
+    <h3 class="font-serif mb-2">No project selected</h3>
+    <a href="{{ url_for('projects.create') }}" class="btn btn-primary">Create Project</a>
+  </div>
+{% else %}
+  {% if duplicates %}
+    <div class="d-flex flex-column gap-3">
+      {% for d in duplicates %}
+        <div class="tm-card">
+          <div class="tm-card-header">
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+              <span class="tm-badge {% if d.duplicate_level == 'Exact Duplicate' %}tm-badge-crimson{% elif d.duplicate_level == 'High Overlap' %}tm-badge-copper{% else %}tm-badge-amber{% endif %}">
+                {{ (d.similarity_score * 100)|round|int }}% · {{ d.duplicate_level }}
+              </span>
+              <span class="small text-muted">Shared concepts: <span class="font-mono">{{ d.shared_terms or '—' }}</span></span>
+            </div>
+            <span class="tm-badge {% if d.status == 'open' %}tm-badge-amber{% else %}tm-badge-taupe{% endif %}">
+              {{ d.status|title }}
+            </span>
+          </div>
+          <div class="tm-card-body">
+            <div class="tm-dup-compare-grid mb-3">
+              <div class="tm-dup-box">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <span class="tm-code-pill">{{ d.tc_a_code }}</span>
+                  <span class="small text-muted">{{ d.tc_a_module }}</span>
+                </div>
+                <div class="fw-bold mb-1">{{ d.tc_a_title }}</div>
+                <div class="small text-secondary mb-1">{{ d.tc_a_desc }}</div>
+                {% if d.tc_a_steps %}
+                  <div class="small text-muted"><strong>Steps:</strong> {{ d.tc_a_steps }}</div>
+                {% endif %}
+              </div>
+              <div class="tm-dup-box">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <span class="tm-code-pill">{{ d.tc_b_code }}</span>
+                  <span class="small text-muted">{{ d.tc_b_module }}</span>
+                </div>
+                <div class="fw-bold mb-1">{{ d.tc_b_title }}</div>
+                <div class="small text-secondary mb-1">{{ d.tc_b_desc }}</div>
+                {% if d.tc_b_steps %}
+                  <div class="small text-muted"><strong>Steps:</strong> {{ d.tc_b_steps }}</div>
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="d-flex flex-wrap justify-content-end gap-2">
+              {% if d.status == 'open' %}
+                <form method="post" action="{{ url_for('coverage.toggle_duplicate_status', dup_id=d.id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="status" value="dismissed">
+                  <button type="submit" class="btn btn-sm btn-outline-secondary">Mark Intentional Variant</button>
+                </form>
+                <form method="post" action="{{ url_for('test_cases.remove_test_case', tc_id=d.test_case_b_id) }}" onsubmit="return confirm('Archive duplicate test {{ d.tc_b_code }}?');">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="archive" value="1">
+                  <button type="submit" class="btn btn-sm btn-outline-danger">Archive {{ d.tc_b_code }}</button>
+                </form>
+              {% else %}
+                <form method="post" action="{{ url_for('coverage.toggle_duplicate_status', dup_id=d.id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="status" value="open">
+                  <button type="submit" class="btn btn-sm btn-outline-secondary">Reopen Review</button>
+                </form>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="tm-empty-state">
+      <h3 class="font-serif mb-2">No duplicate test cases detected</h3>
+      <p class="text-muted mb-0">All active test cases in {{ project.code }} cover distinct scenarios.</p>
+    </div>
+  {% endif %}
+{% endif %}
+{% endblock %}
