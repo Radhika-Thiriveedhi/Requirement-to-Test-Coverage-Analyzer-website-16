@@ -31,3 +31,20 @@ def test_smart_matcher_matches_core_auth_example_and_leaves_logout_unmatched():
     assert best_by_req[4][0]["test_case_id"] == 14
     assert 5 not in best_by_req
     assert all(s["mapping_type"] == "suggested" for s in suggestions)
+
+
+def test_synonym_matching_auth_login():
+    from analyzer.test_case_matcher import match_requirements_to_tests
+
+    reqs = [{"id": 1, "req_code": "R1", "title": "User sign in", "description": "Authenticate user with valid credentials", "normalized_text": "user sign in authenticate valid credentials"}]
+    tcs = [{"id": 1, "tc_code": "T1", "title": "Verify user login credentials", "description": "Check login authentication works", "steps": "", "expected_result": "", "module": "Auth", "is_archived": 0}]
+    matches = match_requirements_to_tests(reqs, tcs, threshold=0.20)
+    assert len(matches) == 1
+
+
+def test_unrelated_pairs_do_not_match():
+    from analyzer.test_case_matcher import match_requirements_to_tests
+
+    reqs = [{"id": 1, "req_code": "R1", "title": "Invoice PDF margin", "description": "Format page header borders", "normalized_text": "invoice pdf margin page header borders"}]
+    tcs = [{"id": 1, "tc_code": "T1", "title": "Verify OAuth token expiry", "description": "Revoke expired JWT bearer session", "steps": "", "expected_result": "", "module": "Security", "is_archived": 0}]
+    assert match_requirements_to_tests(reqs, tcs, threshold=0.50) == []
