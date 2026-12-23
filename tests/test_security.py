@@ -26,3 +26,21 @@ def test_runtime_config_audit_flags_default_secret(app_factory):
     assert rep["csrf_enabled"] is True
     assert rep["httponly_cookie"] is True
     assert rep["weak_secret_warning"] is True
+
+
+def test_coop_header_and_csrf_403(app_factory):
+    client = app_factory("csrf", csrf_enabled=True).test_client()
+    resp = client.get("/")
+    assert resp.status_code == 200
+    assert resp.headers.get("X-Content-Type-Options") == "nosniff"
+    assert resp.headers.get("Cross-Origin-Opener-Policy") == "same-origin"
+    blocked = client.post("/projects/create", data={"code": "SEC-1", "name": "Blocked"})
+    assert blocked.status_code == 403
+
+
+def test_csv_formula_cell_escaping():
+    from utils.validators import sanitize_csv_cell
+
+    for dangerous in ("=CMD()", "+1+1", "-2+3", "@SUM"):
+        assert sanitize_csv_cell(dangerous).startswith("'")
+    assert sanitize_csv_cell("REQ-001") == "REQ-001"
