@@ -7,3 +7,5 @@
 ## Pre-PR Checklist
 
 Run `python -m pytest -q && python scripts/check_quality.py` cleanly before opening PRs.
+
+See [Weighted Coverage Analytics](COVERAGE_ANALYTICS.md) for priority weighting rules.
