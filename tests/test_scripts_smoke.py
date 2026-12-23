@@ -9,3 +9,11 @@ def test_quality_report_shows_zero_issues_and_dupes():
     assert rep["code_dupes"] == 0
     assert rep["html_dupes"] == 0
     assert quality_main() == 0
+
+
+def test_verify_platform_smoke_main():
+    from scripts.verify_platform import main, run_smoke_verification
+
+    res = run_smoke_verification()
+    assert res["ok"] is True
+    assert main() == 0
