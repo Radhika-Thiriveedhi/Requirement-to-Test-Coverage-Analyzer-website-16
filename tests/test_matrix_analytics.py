@@ -24,3 +24,15 @@ def test_uncovered_risk_density_and_change_impact():
     dens = compute_uncovered_risk_density([{"coverage_status": "uncovered"}, {"coverage_status": "covered"}])
     assert dens["band"] == "Critical"
     assert calculate_change_impact_ratio([{"coverage_status": "needs_review"}])["impact_pct"] == 100.0
+
+
+def test_rank_uncovered_categories_and_empty_ws():
+    ranked = rank_uncovered_categories(
+        [
+            {"category": "UI", "total": 2, "uncovered": 1, "coverage_pct": 50.0},
+            {"category": "Auth", "total": 4, "uncovered": 3, "coverage_pct": 25.0},
+        ],
+        limit=1,
+    )
+    assert len(ranked) == 1 and ranked[0]["category"] == "Auth"
+    assert summarize_workspace_coverage_posture([])["project_count"] == 0
