@@ -1,31 +1,14 @@
-# Python
 __pycache__/
 *.py[cod]
-*$py.class
-*.egg-info/
 .pytest_cache/
 .coverage
 htmlcov/
+instance/
+uploads/
+generated_reports/
+.env
+*.db
 
-# Virtual environments
-venv/
-.venv/
-env/
-
-# IDE & OS
-.vscode/
-.idea/
+*.swp
+*.tmp
 .DS_Store
-Thumbs.db
-
-# Runtime database, uploads, and generated outputs
-instance/*.db
-instance/*.db-journal
-instance/*.db-wal
-instance/*.db-shm
-instance/*.sqlite
-instance/*.sqlite3
-uploads/*
-!uploads/.gitkeep
-generated_reports/*
-!generated_reports/.gitkeep
