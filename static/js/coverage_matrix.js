@@ -58,13 +58,26 @@
 
       elTitle.textContent = `${activeContext.reqCode} ↔ ${activeContext.tcCode}`;
       if (activeContext.status === "unlinked") {
-        elMeta.innerHTML = `<span class="tm-badge tm-badge-taupe">Not Linked</span> Create a confirmed manual mapping between these items.`;
+        const badge = document.createElement("span");
+        badge.className = "tm-badge tm-badge-taupe";
+        badge.textContent = "Not Linked";
+        elMeta.replaceChildren(badge, document.createTextNode(" Create a confirmed manual mapping between these items."));
         btnConfirm.textContent = "Confirm Coverage Link";
         btnReject.classList.add("d-none");
         btnRemove.classList.add("d-none");
       } else {
         const pct = activeContext.score ? `${Math.round(parseFloat(activeContext.score) * 100)}% similarity` : "Manual";
-        elMeta.innerHTML = `<span class="tm-badge tm-badge-amber">${activeContext.status.replace("_", " ")}</span> <strong>${pct}</strong> — ${activeContext.reason || "Traceability link"}`;
+        const statusBadge = document.createElement("span");
+        statusBadge.className = "tm-badge tm-badge-amber";
+        statusBadge.textContent = activeContext.status.replace("_", " ");
+        const pctStrong = document.createElement("strong");
+        pctStrong.textContent = pct;
+        elMeta.replaceChildren(
+          statusBadge,
+          document.createTextNode(" "),
+          pctStrong,
+          document.createTextNode(" — " + (activeContext.reason || "Traceability link"))
+        );
         btnConfirm.textContent = "Confirm Coverage";
         btnReject.classList.remove("d-none");
         btnRemove.classList.remove("d-none");
