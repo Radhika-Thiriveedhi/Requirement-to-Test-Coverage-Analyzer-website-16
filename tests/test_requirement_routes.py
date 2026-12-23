@@ -14,3 +14,11 @@ def test_requirement_add_validation_and_edit_change_impact(app_factory):
     pid = client.get("/api/projects").get_json()["projects"][0]["id"]
     req = client.get(f"/api/projects/{pid}/requirements").get_json()["requirements"][0]
     assert req["coverage_status"] in ("needs_review", "covered")
+
+
+def test_requirement_delete_and_404(app_factory):
+    client = app_factory("reqdel").test_client()
+    client.post("/projects/create", data={"code": "RD-1", "name": "Del Suite"})
+    client.post("/requirements/add", data={"req_code": "R10", "title": "Session timeout", "description": "Expire idle sessions cleanly"})
+    assert client.get("/requirements/9999/edit").status_code == 404
+    assert client.post("/requirements/1/delete", follow_redirects=True).status_code == 200
