@@ -54,3 +54,7 @@ def test_gap_sensitive_keyword_boost():
         ]
     )
     assert gaps[0]["req_code"] == "R-SEC"
+
+
+def test_covered_requirement_excluded_from_gaps():
+    assert detect_coverage_gaps([{"id": 1, "req_code": "R1", "title": "Covered", "description": "Done", "category": "Core", "priority": "High", "coverage_status": "covered"}]) == []
