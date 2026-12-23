@@ -23,3 +23,10 @@ def test_run_analysis_and_views_work(app_factory):
     assert client.post("/coverage/analyze", follow_redirects=True).status_code == 200
     for path in ("/coverage-matrix", "/coverage-analysis", "/uncovered-requirements", "/duplicate-tests"):
         assert client.get(path).status_code == 200
+
+
+def test_summarize_mapping_distribution_counts():
+    from services.mapping_service import summarize_mapping_distribution
+
+    dist = summarize_mapping_distribution([{"mapping_type": "confirmed"}, {"mapping_type": "suggested"}, {"mapping_type": "needs_review"}])
+    assert dist["confirmed"] == 1 and dist["suggested"] == 1 and dist["needs_review"] == 1

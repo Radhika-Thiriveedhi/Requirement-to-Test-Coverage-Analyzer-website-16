@@ -125,3 +125,13 @@ def build_matrix_grid(
         "test_cases": test_cases,
         "cell_map": cell_map,
     }
+
+
+def summarize_mapping_distribution(mappings: list[dict]) -> dict[str, int]:
+    """Summarize counts across confirmed, suggested, needs_review, and rejected mappings."""
+    counts = {"confirmed": 0, "suggested": 0, "needs_review": 0, "rejected": 0}
+    for m in mappings:
+        kind = str(m.get("mapping_type", "suggested"))
+        if kind in counts:
+            counts[kind] += 1
+    return counts
