@@ -45,3 +45,8 @@ def test_api_endpoints_carry_security_headers(app_factory):
         resp = client.get(ep)
         assert resp.headers.get("X-Content-Type-Options") == "nosniff"
         assert resp.headers.get("Cross-Origin-Opener-Policy") == "same-origin"
+
+
+def test_health_reports_table_count(app_factory):
+    data = app_factory("tblcnt").test_client().get("/api/health").get_json()
+    assert data["ok"] is True and data["table_count"] >= 4
