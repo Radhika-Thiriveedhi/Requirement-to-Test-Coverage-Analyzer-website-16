@@ -1,0 +1,15 @@
+"""Direct service verification tests for PDF, Excel, and CSV report outputs."""
+
+from services.export_verifier import verify_binary_export_signature, verify_csv_export_formula_hygiene
+
+
+def test_generated_reports_verify_cleanly(app_factory):
+    client = app_factory("repexp").test_client()
+    client.post("/projects/create", data={"code": "REP-1", "name": "Report Suite"})
+    client.post("/requirements/add", data={"req_code": "R1", "title": "Invoice tax audit", "description": "Validate tax line totals"})
+    pdf = client.post("/reports/generate", data={"format": "pdf", "download_now": "1"})
+    xlsx = client.post("/reports/generate", data={"format": "excel", "download_now": "1"})
+    csv_r = client.post("/reports/generate", data={"format": "csv_gaps", "download_now": "1"})
+    assert verify_binary_export_signature(pdf.data, "pdf") is True
+    assert verify_binary_export_signature(xlsx.data, "excel") is True
+    assert verify_csv_export_formula_hygiene(csv_r.data.decode("utf-8"))["valid"] is True
