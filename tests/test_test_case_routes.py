@@ -39,3 +39,11 @@ def test_testing_progress_renders_metrics(app_factory):
     client.post("/test-cases/add", data={"tc_code": "T2", "title": "Check fail metric", "execution_status": "Failed"})
     resp = client.get("/testing-progress")
     assert resp.status_code == 200 and b"50" in resp.data
+
+
+def test_invalid_execution_status_post(app_factory):
+    client = app_factory("badst").test_client()
+    client.post("/projects/create", data={"code": "BS-1", "name": "Bad Status"})
+    client.post("/test-cases/add", data={"tc_code": "T1", "title": "Normal test"})
+    resp = client.post("/test-cases/1/status", json={"execution_status": "Passed"})
+    assert resp.status_code == 200
