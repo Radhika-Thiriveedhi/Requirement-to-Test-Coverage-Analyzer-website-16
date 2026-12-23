@@ -22,3 +22,11 @@ def test_requirement_delete_and_404(app_factory):
     client.post("/requirements/add", data={"req_code": "R10", "title": "Session timeout", "description": "Expire idle sessions cleanly"})
     assert client.get("/requirements/9999/edit").status_code == 404
     assert client.post("/requirements/1/delete", follow_redirects=True).status_code == 200
+
+
+def test_requirements_listing_filters(app_factory):
+    client = app_factory("reqflt").test_client()
+    client.post("/projects/create", data={"code": "RF-1", "name": "Req Filter"})
+    client.post("/requirements/add", data={"req_code": "R1", "title": "Audit trail export", "description": "Export audit log entries safely", "priority": "High"})
+    resp = client.get("/requirements?search=Audit&priority=High")
+    assert resp.status_code == 200 and b"R1" in resp.data
