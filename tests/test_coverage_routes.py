@@ -57,3 +57,11 @@ def test_coverage_matrix_status_filter_query(app_factory):
     client.post("/projects/create", data={"code": "MF-1", "name": "Filter Matrix"})
     for st in ("covered", "uncovered", "suggested", "needs_review"):
         assert client.get(f"/coverage-matrix?status={st}").status_code == 200
+
+
+def test_uncovered_requirements_priority_filter(app_factory):
+    client = app_factory("uncovflt").test_client()
+    client.post("/projects/create", data={"code": "UC-1", "name": "Gap Suite"})
+    client.post("/requirements/add", data={"req_code": "R1", "title": "Admin audit trail", "description": "Record admin actions securely", "priority": "Critical"})
+    resp = client.get("/uncovered-requirements?priority=Critical")
+    assert resp.status_code == 200 and b"R1" in resp.data
