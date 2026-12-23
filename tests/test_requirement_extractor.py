@@ -59,3 +59,10 @@ def test_extract_requirements_from_bulleted_spec():
     lines = ["REQ-101: Support MFA timeout after 10 minutes.", "REQ-102: Enforce strong password entropy rules."]
     extracted = extract_from_document(ExtractedDocument(filename="spec.txt", file_type="txt", text="\n".join(lines), lines=lines))
     assert len(extracted) >= 2
+
+
+def test_extract_requirements_empty_text():
+    from analyzer.document_reader import ExtractedDocument
+    from analyzer.requirement_extractor import extract_from_document
+
+    assert extract_from_document(ExtractedDocument(filename="empty.txt", file_type="txt", text="", lines=[])) == []
