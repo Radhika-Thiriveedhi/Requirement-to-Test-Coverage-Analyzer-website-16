@@ -18,3 +18,12 @@ def compute_weighted_coverage_score(analyzed_requirements: list[dict[str, Any]])
             covered_weight += w
     score = round((covered_weight / total_weight) * 100.0, 1) if total_weight > 0 else 0.0
     return {"total_weight": total_weight, "covered_weight": covered_weight, "weighted_coverage_pct": score}
+
+
+def compute_uncovered_risk_density(analyzed_requirements: list[dict[str, Any]]) -> dict[str, Any]:
+    """Measure uncovered plus change-impact requirements share and alert band."""
+    total = len(analyzed_requirements)
+    exposed = sum(1 for r in analyzed_requirements if r.get("coverage_status") in ("uncovered", "needs_review"))
+    ratio = round((exposed / total) * 100.0, 1) if total > 0 else 0.0
+    band = "Clear" if exposed == 0 else ("Critical" if ratio >= 50.0 else ("Elevated" if ratio >= 20.0 else "Watch"))
+    return {"total_requirements": total, "exposed_requirements": exposed, "exposure_pct": ratio, "band": band}
