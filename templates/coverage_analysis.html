@@ -7,12 +7,10 @@
   {% endif %}
 {% endblock %}
 
+{% from "_macros.html" import empty_project_state %}
 {% block content %}
 {% if not project or not summary %}
-  <div class="tm-empty-state">
-    <h3 class="font-serif mb-2">No project selected</h3>
-    <a href="{{ url_for('projects.create') }}" class="btn btn-primary">Create Project</a>
-  </div>
+  {{ empty_project_state(url_for("projects.create")) }}
 {% else %}
   {% set m = summary.metrics %}
   <div data-chart-project-id="{{ project.id }}">
