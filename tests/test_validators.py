@@ -12,3 +12,11 @@ def test_code_and_status_normalization():
 
 def test_normalize_code_blank_fallback():
     assert normalize_code("", "TC", 7) == "TC-07"
+
+
+def test_sanitize_csv_types():
+    from utils.validators import sanitize_csv_cell
+
+    assert sanitize_csv_cell(None) == ""
+    assert sanitize_csv_cell(42) == "42"
+    assert normalize_project_status("WeirdState") == "Active"
