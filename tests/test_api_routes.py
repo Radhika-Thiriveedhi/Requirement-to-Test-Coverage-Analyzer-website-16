@@ -16,3 +16,15 @@ def test_api_project_summary_requirements_and_gaps(app_factory):
         resp = client.get(f"/api/projects/{pid}/{suffix}")
         assert resp.status_code == 200
         assert resp.get_json()["ok"] is True
+
+
+def test_api_404_and_priority_filter(app_factory):
+    client = app_factory("api404").test_client()
+    for suffix in ("summary", "requirements", "test-cases", "gaps"):
+        resp = client.get(f"/api/projects/9999/{suffix}")
+        assert resp.status_code == 404 and resp.get_json()["ok"] is False
+    pid = _seed_api_project(client)
+    crit = client.get(f"/api/projects/{pid}/requirements?priority=Critical").get_json()
+    assert crit["count"] == 1
+    passed = client.get(f"/api/projects/{pid}/test-cases?status=Passed").get_json()
+    assert passed["count"] == 1
