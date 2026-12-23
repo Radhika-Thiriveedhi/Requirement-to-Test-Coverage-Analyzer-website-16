@@ -19,3 +19,7 @@ def test_api_diagnostics_endpoint_works(app_factory):
     resp = app_factory("diag").test_client().get("/api/diagnostics")
     assert resp.status_code == 200
     assert resp.get_json()["diagnostics"]["duplicate_threshold"] == 0.60
+
+
+def test_gap_severity_mix_empty():
+    assert summarize_gap_severity_mix([]) == {"Critical": 0, "High": 0, "Medium": 0, "Low": 0}
