@@ -1,0 +1,38 @@
+"""Read-only JSON REST endpoints for health, project summaries, coverage, and diagnostics."""
+
+from __future__ import annotations
+
+from flask import Blueprint, current_app, jsonify, request
+
+from analyzer.analysis_engine import AnalysisEngine
+from database.db import get_db
+from models.project_model import ProjectModel
+from models.requirement_model import RequirementModel
+from models.test_case_model import TestCaseModel
+from utils.helpers import audit_runtime_config
+
+api_bp = Blueprint("api", __name__, url_prefix="/api")
+
+
+def _load_project_or_404(project_id: int):
+    project = ProjectModel.get_by_id(get_db(), project_id)
+    if project is None:
+        return None, (jsonify({"ok": False, "error": "Project workspace not found."}), 404)
+    return project, None
+
+
+@api_bp.route("/health")
+def api_health():
+    """Return readiness telemetry, SQLite table count, and runtime security flags."""
+    conn = get_db()
+    cnt = int(conn.execute("SELECT COUNT(*) FROM projects").fetchone()[0])
+    tables = [r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()]
+    return jsonify(
+        {
+            "ok": True,
+            "service": "testmap",
+            "total_projects": cnt,
+            "table_count": len(tables),
+            "config_posture": audit_runtime_config(current_app.config),
+        }
+    )

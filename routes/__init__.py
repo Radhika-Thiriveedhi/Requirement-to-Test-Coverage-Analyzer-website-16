@@ -36,6 +36,7 @@ def get_active_project_context(
 
 def register_blueprints(app: Flask) -> None:
     """Register all TestMap route blueprints."""
+    from routes.api_routes import api_bp
     from routes.coverage_routes import coverage_bp
     from routes.main_routes import main_bp
     from routes.project_routes import project_bp
@@ -51,3 +52,4 @@ def register_blueprints(app: Flask) -> None:
     app.register_blueprint(upload_bp)
     app.register_blueprint(coverage_bp)
     app.register_blueprint(report_bp)
+    app.register_blueprint(api_bp)
