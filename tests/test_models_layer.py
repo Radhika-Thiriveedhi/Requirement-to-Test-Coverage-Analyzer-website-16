@@ -38,3 +38,23 @@ def test_demo_seed_populates_non_empty_projects(tmp_path):
 
     client = create_app(SeedCfg).test_client()
     assert client.get("/api/projects").get_json()["count"] >= 1
+
+
+def test_analysis_engine_on_empty_project(app_factory):
+    from analyzer.analysis_engine import AnalysisEngine
+
+    app = app_factory("emptyeng")
+    app.test_client().post("/projects/create", data={"code": "E0", "name": "Empty"})
+    with app.app_context():
+        res = AnalysisEngine.run_full_analysis(get_db(), 1, save_snapshot=False)
+        assert res["metrics"]["total_requirements"] == 0
+
+
+def test_analysis_engine_missing_project_raises(app_factory):
+    import pytest
+    from analyzer.analysis_engine import AnalysisEngine
+
+    app = app_factory("misseng")
+    with app.app_context():
+        with pytest.raises(ValueError):
+            AnalysisEngine.run_full_analysis(get_db(), 77777)
