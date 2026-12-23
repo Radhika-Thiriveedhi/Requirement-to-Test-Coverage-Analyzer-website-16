@@ -120,3 +120,10 @@ def test_reject_unsupported_extension_on_upload(client):
     c.post("/projects/create", data={"code": "UP-1", "name": "Upload Guard"})
     resp = c.post("/upload", data={"requirements_file": (io.BytesIO(b"binary"), "bad.bin")}, content_type="multipart/form-data", follow_redirects=True)
     assert resp.status_code == 200
+
+
+def test_empty_upload_submission_safe(client):
+    c, _app = client
+    c.post("/projects/create", data={"code": "UP-2", "name": "Empty Upload Guard"})
+    resp = c.post("/upload", data={}, content_type="multipart/form-data", follow_redirects=True)
+    assert resp.status_code == 200
