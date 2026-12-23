@@ -20,3 +20,10 @@ def test_sanitize_csv_types():
     assert sanitize_csv_cell(None) == ""
     assert sanitize_csv_cell(42) == "42"
     assert normalize_project_status("WeirdState") == "Active"
+
+
+def test_extension_checks():
+    from utils.file_handler import is_allowed_extension
+
+    assert is_allowed_extension("reqs.csv", {"csv", "md"}) is True
+    assert is_allowed_extension("bad.zip", {"csv", "md"}) is False
