@@ -84,3 +84,8 @@ def summarize_workspace_coverage_posture(project_summaries: list[dict[str, Any]]
         "avg_weighted_pct": round(sum(weighted_scores) / len(project_summaries), 1),
         "total_exposed": exposed,
     }
+
+
+def count_pending_suggestions(mappings: list[dict[str, Any]]) -> int:
+    """Count candidate traceability links awaiting manual confirmation."""
+    return sum(1 for m in mappings if m.get("mapping_type") == "suggested")
