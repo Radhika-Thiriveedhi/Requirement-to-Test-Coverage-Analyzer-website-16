@@ -65,3 +65,22 @@ def summarize_project_coverage_analytics(summary: dict[str, Any]) -> dict[str, A
         "change_impact": calculate_change_impact_ratio(reqs),
         "category_gaps": rank_uncovered_categories(by_cat, limit=5),
     }
+
+
+def summarize_workspace_coverage_posture(project_summaries: list[dict[str, Any]]) -> dict[str, Any]:
+    """Aggregate weighted coverage rates across multiple workspace projects."""
+    if not project_summaries:
+        return {"project_count": 0, "avg_weighted_pct": 0.0, "total_exposed": 0}
+    weighted_scores = [
+        float(summarize_project_coverage_analytics(s)["weighted_coverage"]["weighted_coverage_pct"])
+        for s in project_summaries
+    ]
+    exposed = sum(
+        int(summarize_project_coverage_analytics(s)["risk_density"]["exposed_requirements"])
+        for s in project_summaries
+    )
+    return {
+        "project_count": len(project_summaries),
+        "avg_weighted_pct": round(sum(weighted_scores) / len(project_summaries), 1),
+        "total_exposed": exposed,
+    }
