@@ -99,3 +99,29 @@ def test_empty_requirements_metrics_zero():
 
     m = calculate_coverage_metrics([])
     assert m["total_requirements"] == 0 and m["coverage_percentage"] == 0.0
+
+
+def test_priority_breakdown_percentages():
+    from analyzer.coverage_calculator import calculate_coverage_metrics
+
+    m = calculate_coverage_metrics(
+        [
+            {"coverage_status": "covered", "category": "Auth", "priority": "Critical"},
+            {"coverage_status": "uncovered", "category": "UI", "priority": "Low"},
+        ]
+    )
+    by_p = {row["priority"]: row for row in m["by_priority"]}
+    assert by_p["Critical"]["coverage_pct"] == 100.0
+    assert by_p["Low"]["coverage_pct"] == 0.0
+
+
+def test_potential_coverage_includes_suggested():
+    from analyzer.coverage_calculator import calculate_coverage_metrics
+
+    m = calculate_coverage_metrics(
+        [
+            {"coverage_status": "suggested", "category": "Auth", "priority": "High"},
+            {"coverage_status": "uncovered", "category": "Auth", "priority": "High"},
+        ]
+    )
+    assert m["coverage_percentage"] == 0.0 and m["potential_coverage_percentage"] == 50.0
