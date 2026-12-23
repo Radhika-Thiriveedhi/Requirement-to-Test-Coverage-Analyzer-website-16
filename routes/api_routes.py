@@ -36,3 +36,28 @@ def api_health():
             "config_posture": audit_runtime_config(current_app.config),
         }
     )
+
+
+@api_bp.route("/projects")
+def api_list_projects():
+    """Return all registered projects ordered by latest update."""
+    items = ProjectModel.list_all(get_db())
+    return jsonify({"ok": True, "count": len(items), "projects": items})
+
+
+@api_bp.route("/projects/<int:project_id>/summary")
+def api_project_summary(project_id: int):
+    """Return full real-time coverage metrics, execution progress, and gap count."""
+    project, err = _load_project_or_404(project_id)
+    if err is not None:
+        return err
+    summary = AnalysisEngine.build_project_summary(get_db(), int(project["id"]))
+    return jsonify(
+        {
+            "ok": True,
+            "project": project,
+            "metrics": summary["metrics"],
+            "execution": summary["execution"],
+            "open_duplicate_count": summary["open_duplicate_count"],
+        }
+    )
