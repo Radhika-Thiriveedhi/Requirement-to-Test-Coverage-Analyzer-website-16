@@ -44,3 +44,8 @@ def test_csv_formula_cell_escaping():
     for dangerous in ("=CMD()", "+1+1", "-2+3", "@SUM"):
         assert sanitize_csv_cell(dangerous).startswith("'")
     assert sanitize_csv_cell("REQ-001") == "REQ-001"
+
+
+def test_404_error_template_returns_404(app_factory):
+    client = app_factory("e404").test_client()
+    assert client.get("/missing-testmap-endpoint").status_code == 404
