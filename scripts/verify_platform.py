@@ -30,3 +30,21 @@ def run_smoke_verification() -> dict:
             resp = client.get(route)
             if resp.status_code != 200:
                 raise RuntimeError(f"Smoke GET {route} failed: {resp.status_code}")
+        client.post("/projects/create", data={"code": "SMK-1", "name": "Smoke Suite"})
+        client.post("/requirements/add", data={"req_code": "R1", "title": "Auth token check", "description": "Verify auth tokens expire properly"})
+        client.post("/test-cases/add", data={"tc_code": "T1", "title": "Test token expiry", "linked_req_ids": ["1"]})
+        pdf = client.post("/reports/generate", data={"format": "pdf", "download_now": "1"})
+        if not pdf.data.startswith(b"%PDF-"):
+            raise RuntimeError("PDF export did not start with %PDF-")
+        projects = client.get("/api/projects").get_json()["projects"]
+        return {"ok": True, "project_code": projects[0]["code"], "total_projects": len(projects)}
+
+
+def main() -> int:
+    res = run_smoke_verification()
+    print(f"smoke_complete={res['ok']} project_code={res['project_code']}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
