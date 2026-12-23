@@ -16,3 +16,10 @@ def test_models_crud_and_cascade_cleanup(app_factory):
         assert ProjectModel.get_by_code(conn, "M-1") is not None
         assert len(RequirementModel.list_by_project(conn, 1)) == 1
         assert TestCaseModel.get_by_id(conn, 9999) is None
+
+
+def test_sqlite_tables_created(app_factory):
+    app = app_factory("tbls")
+    with app.app_context():
+        tables = {r[0] for r in get_db().execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()}
+        assert {"projects", "requirements", "test_cases", "mappings"}.issubset(tables)
