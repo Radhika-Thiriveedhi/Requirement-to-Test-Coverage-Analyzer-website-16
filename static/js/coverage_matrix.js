@@ -58,7 +58,10 @@
 
       elTitle.textContent = `${activeContext.reqCode} ↔ ${activeContext.tcCode}`;
       if (activeContext.status === "unlinked") {
-        elMeta.innerHTML = `<span class="tm-badge tm-badge-taupe">Not Linked</span> Create a confirmed manual mapping between these items.`;
+        const badge = document.createElement("span");
+        badge.className = "tm-badge tm-badge-taupe";
+        badge.textContent = "Not Linked";
+        elMeta.replaceChildren(badge, document.createTextNode(" Create a confirmed manual mapping between these items."));
         btnConfirm.textContent = "Confirm Coverage Link";
         btnReject.classList.add("d-none");
         btnRemove.classList.add("d-none");
