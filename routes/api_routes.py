@@ -36,3 +36,10 @@ def api_health():
             "config_posture": audit_runtime_config(current_app.config),
         }
     )
+
+
+@api_bp.route("/projects")
+def api_list_projects():
+    """Return all registered projects ordered by latest update."""
+    items = ProjectModel.list_all(get_db())
+    return jsonify({"ok": True, "count": len(items), "projects": items})
