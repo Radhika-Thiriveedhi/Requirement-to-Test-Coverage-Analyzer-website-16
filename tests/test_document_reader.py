@@ -57,3 +57,20 @@ def test_read_csv_and_excel(tmp_path):
     rows_xlsx = read_tabular_file(xlsx_path)
     assert len(rows_xlsx) == 1
     assert rows_xlsx[0]["tc_id"] == "TC-01"
+
+
+def test_read_txt_document_cleanly(tmp_path):
+    from analyzer.document_reader import read_document
+
+    f = tmp_path / "spec.txt"
+    f.write_text("REQ-1: Enable 2FA for admins.", encoding="utf-8")
+    doc = read_document(f)
+    assert "REQ-1" in doc.text
+
+
+def test_missing_file_raises_os_error(tmp_path):
+    import pytest
+    from analyzer.document_reader import read_document
+
+    with pytest.raises((FileNotFoundError, ValueError)):
+        read_document(tmp_path / "missing.txt")
