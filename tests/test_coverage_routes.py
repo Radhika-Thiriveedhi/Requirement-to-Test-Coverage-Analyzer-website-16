@@ -50,3 +50,10 @@ def test_confirm_high_confidence_batch_action(app_factory):
     client.post("/requirements/add", data={"req_code": "R1", "title": "Password reset workflow", "description": "Users request password reset email token"})
     client.post("/test-cases/add", data={"tc_code": "T1", "title": "Verify password reset email token workflow"})
     assert client.post("/coverage/confirm-high-confidence", follow_redirects=True).status_code == 200
+
+
+def test_coverage_matrix_status_filter_query(app_factory):
+    client = app_factory("matflt").test_client()
+    client.post("/projects/create", data={"code": "MF-1", "name": "Filter Matrix"})
+    for st in ("covered", "uncovered", "suggested", "needs_review"):
+        assert client.get(f"/coverage-matrix?status={st}").status_code == 200
