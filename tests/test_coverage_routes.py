@@ -13,3 +13,13 @@ def test_manual_link_reject_and_delete_mapping_flow(app_factory):
     assert client.post("/coverage/mapping/reject", json={"mapping_id": mid, "note": "Re-checking"}).status_code == 200
     assert client.post("/coverage/mapping/confirm", json={"mapping_id": mid, "note": "Verified"}).status_code == 200
     assert client.post("/coverage/mapping/delete", json={"mapping_id": mid}).status_code == 200
+
+
+def test_run_analysis_and_views_work(app_factory):
+    client = app_factory("covrun").test_client()
+    client.post("/projects/create", data={"code": "COV-2", "name": "Run Suite"})
+    client.post("/requirements/add", data={"req_code": "R1", "title": "Order tax calc", "description": "Compute regional VAT accurately"})
+    client.post("/test-cases/add", data={"tc_code": "T1", "title": "Verify regional VAT calculation"})
+    assert client.post("/coverage/analyze", follow_redirects=True).status_code == 200
+    for path in ("/coverage-matrix", "/coverage-analysis", "/uncovered-requirements", "/duplicate-tests"):
+        assert client.get(path).status_code == 200
