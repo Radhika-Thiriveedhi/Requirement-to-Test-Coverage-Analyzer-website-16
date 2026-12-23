@@ -36,3 +36,18 @@ def test_rank_uncovered_categories_and_empty_ws():
     )
     assert len(ranked) == 1 and ranked[0]["category"] == "Auth"
     assert summarize_workspace_coverage_posture([])["project_count"] == 0
+
+
+def test_coverage_analytics_api_endpoints(app_factory):
+    client = app_factory("covanal").test_client()
+    client.post("/projects/create", data={"code": "CA-1", "name": "Analytics"})
+    client.post("/requirements/add", data={"req_code": "R1", "title": "Rotate tokens", "description": "Rotate signing keys daily", "priority": "Critical"})
+    ws = client.get("/api/analytics/coverage").get_json()
+    assert ws["ok"] is True and ws["coverage"]["project_count"] == 1
+    pid = client.get("/api/projects").get_json()["projects"][0]["id"]
+    single = client.get(f"/api/projects/{pid}/coverage-analytics").get_json()
+    assert single["ok"] is True and single["coverage"]["risk_density"]["exposed_requirements"] == 1
+
+
+def test_missing_project_coverage_analytics_404(app_factory):
+    assert app_factory("cov404").test_client().get("/api/projects/9999/coverage-analytics").status_code == 404
