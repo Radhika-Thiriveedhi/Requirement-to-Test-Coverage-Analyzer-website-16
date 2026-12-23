@@ -67,7 +67,17 @@
         btnRemove.classList.add("d-none");
       } else {
         const pct = activeContext.score ? `${Math.round(parseFloat(activeContext.score) * 100)}% similarity` : "Manual";
-        elMeta.innerHTML = `<span class="tm-badge tm-badge-amber">${activeContext.status.replace("_", " ")}</span> <strong>${pct}</strong> — ${activeContext.reason || "Traceability link"}`;
+        const statusBadge = document.createElement("span");
+        statusBadge.className = "tm-badge tm-badge-amber";
+        statusBadge.textContent = activeContext.status.replace("_", " ");
+        const pctStrong = document.createElement("strong");
+        pctStrong.textContent = pct;
+        elMeta.replaceChildren(
+          statusBadge,
+          document.createTextNode(" "),
+          pctStrong,
+          document.createTextNode(" — " + (activeContext.reason || "Traceability link"))
+        );
         btnConfirm.textContent = "Confirm Coverage";
         btnReject.classList.remove("d-none");
         btnRemove.classList.remove("d-none");
