@@ -61,3 +61,9 @@ def test_weighted_coverage_fallback_weight():
 def test_weighted_coverage_empty_safe():
     res = compute_weighted_coverage_score([])
     assert res["weighted_coverage_pct"] == 0.0
+
+
+def test_count_pending_suggestions():
+    from analyzer.matrix_analytics import count_pending_suggestions
+
+    assert count_pending_suggestions([{"mapping_type": "suggested"}, {"mapping_type": "confirmed"}]) == 1
