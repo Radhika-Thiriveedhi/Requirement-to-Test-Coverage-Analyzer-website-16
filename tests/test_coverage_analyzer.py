@@ -92,3 +92,10 @@ def test_coverage_calculator_category_sums():
     )
     assert m["total_requirements"] == 2
     assert m["coverage_percentage"] == 50.0
+
+
+def test_empty_requirements_metrics_zero():
+    from analyzer.coverage_calculator import calculate_coverage_metrics
+
+    m = calculate_coverage_metrics([])
+    assert m["total_requirements"] == 0 and m["coverage_percentage"] == 0.0
