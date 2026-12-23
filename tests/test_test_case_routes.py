@@ -23,3 +23,10 @@ def test_test_cases_filter_queries(app_factory):
     client.post("/test-cases/add", data={"tc_code": "TC-9", "title": "Verify receipt print", "module": "Billing", "execution_status": "Passed"})
     resp = client.get("/test-cases?module=Billing&status=Passed&search=receipt")
     assert resp.status_code == 200 and b"TC-9" in resp.data
+
+
+def test_delete_test_case_route(app_factory):
+    client = app_factory("tcdel").test_client()
+    client.post("/projects/create", data={"code": "TD-1", "name": "TC Delete"})
+    client.post("/test-cases/add", data={"tc_code": "TC-1", "title": "Temporary test scenario"})
+    assert client.post("/test-cases/1/delete", follow_redirects=True).status_code == 200
