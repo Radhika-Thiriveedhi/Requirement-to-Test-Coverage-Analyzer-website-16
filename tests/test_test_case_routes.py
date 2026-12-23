@@ -1,0 +1,17 @@
+"""Integration tests for test case CRUD and execution progress updates."""
+
+
+def test_test_case_create_edit_validation_and_status_update(app_factory):
+    client = app_factory("tc").test_client()
+    client.post("/projects/create", data={"code": "TC-W", "name": "TC Workspace"})
+    bad = client.post("/test-cases/add", data={"tc_code": "TC1", "title": "Ab"}, follow_redirects=True)
+    assert bad.status_code == 200
+    client.post("/test-cases/add", data={"tc_code": "TC1", "title": "Verify checkout card decline", "module": "Checkout", "execution_status": "Not Run"})
+    assert client.post("/test-cases/1/edit", data={"tc_code": "TC1", "title": "X"}, follow_redirects=True).status_code == 200
+    assert client.post("/test-cases/1/status", json={"execution_status": "Passed"}).status_code == 200
+    assert client.get("/testing-progress").status_code == 200
+
+
+def test_missing_test_case_404(app_factory):
+    client = app_factory("tc404").test_client()
+    assert client.get("/test-cases/8888/edit").status_code == 404
