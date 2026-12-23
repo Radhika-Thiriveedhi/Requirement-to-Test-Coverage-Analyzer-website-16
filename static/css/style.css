@@ -584,3 +584,13 @@ textarea:focus-visible {
     display: none !important;
   }
 }
+
+
+@media print {
+  body,
+  .tm-card {
+    background: #ffffff !important;
+    box-shadow: none !important;
+  }
+}
+/* tm-print-clean */
