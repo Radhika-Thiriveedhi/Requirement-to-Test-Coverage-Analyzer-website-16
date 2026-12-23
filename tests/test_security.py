@@ -49,3 +49,8 @@ def test_csv_formula_cell_escaping():
 def test_404_error_template_returns_404(app_factory):
     client = app_factory("e404").test_client()
     assert client.get("/missing-testmap-endpoint").status_code == 404
+
+
+def test_audit_runtime_config_short_secret():
+    rep = audit_runtime_config({"SECRET_KEY": "tiny", "WTF_CSRF_ENABLED": True, "SESSION_COOKIE_HTTPONLY": True})
+    assert rep["weak_secret_warning"] is True
