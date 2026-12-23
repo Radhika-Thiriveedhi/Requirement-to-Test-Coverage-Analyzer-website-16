@@ -44,3 +44,17 @@ def test_normalizer_folds_plurals_and_synonyms():
 
 def test_normalizer_blank_text():
     assert normalize_requirement_text("   ", "   ") == ""
+
+
+def test_gap_sensitive_keyword_boost():
+    gaps = detect_coverage_gaps(
+        [
+            {"id": 1, "req_code": "R-GEN", "title": "Update copyright", "description": "Minor text update", "category": "UI", "priority": "Medium", "coverage_status": "uncovered", "suggested_count": 0},
+            {"id": 2, "req_code": "R-SEC", "title": "Billing password lock", "description": "Encrypt payment session", "category": "Security", "priority": "Medium", "coverage_status": "uncovered", "suggested_count": 0},
+        ]
+    )
+    assert gaps[0]["req_code"] == "R-SEC"
+
+
+def test_covered_requirement_excluded_from_gaps():
+    assert detect_coverage_gaps([{"id": 1, "req_code": "R1", "title": "Covered", "description": "Done", "category": "Core", "priority": "High", "coverage_status": "covered"}]) == []
