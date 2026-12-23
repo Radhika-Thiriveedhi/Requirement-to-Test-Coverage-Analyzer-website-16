@@ -12,3 +12,10 @@ def test_static_js_contains_zero_unsafe_html_sinks():
         src = js.read_text(encoding="utf-8")
         for forbidden in (".innerHTML", ".outerHTML", "insertAdjacentHTML", "document.write("):
             assert forbidden not in src, f"Unsafe DOM sink {forbidden} in {js.name}"
+
+
+def test_empty_state_templates_use_macros():
+    assert (ROOT / "templates" / "_macros.html").exists()
+    for name in ("coverage_analysis.html", "coverage_matrix.html", "duplicate_tests.html", "reports.html", "test_cases.html", "uncovered_requirements.html"):
+        text = (ROOT / "templates" / name).read_text(encoding="utf-8")
+        assert "_macros.html" in text
