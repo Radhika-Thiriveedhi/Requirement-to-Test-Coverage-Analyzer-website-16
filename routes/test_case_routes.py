@@ -21,6 +21,20 @@ from utils.validators import VALID_EXECUTION_STATUSES, validate_required_text
 test_case_bp = Blueprint("test_cases", __name__)
 
 
+def _render_tc_form(project, projects, requirements, suggested_code, preselected_req_id="", editing=None, form_data=None):
+    return render_template(
+        "add_test_case.html",
+        project=project,
+        projects=projects,
+        requirements=requirements,
+        execution_statuses=VALID_EXECUTION_STATUSES,
+        suggested_code=suggested_code,
+        preselected_req_id=preselected_req_id,
+        editing=editing,
+        form_data={} if form_data is None else form_data,
+    )
+
+
 @test_case_bp.route("/test-cases")
 def list_test_cases():
     """Display active test cases with execution controls and mapped requirements."""
@@ -87,17 +101,7 @@ def add_test_case():
         ok, err = validate_required_text(title, "Test case title", min_len=3)
         if not ok:
             flash(err, "danger")
-            return render_template(
-                "add_test_case.html",
-                project=project,
-                projects=projects,
-                requirements=requirements,
-                execution_statuses=VALID_EXECUTION_STATUSES,
-                suggested_code=suggested_code,
-                preselected_req_id=preselected_req_id,
-                editing=None,
-                form_data=request.form,
-            )
+            return _render_tc_form(project, projects, requirements, suggested_code, preselected_req_id=preselected_req_id, form_data=request.form)
 
         try:
             create_test_case(
@@ -160,17 +164,7 @@ def edit_test_case(tc_id: int):
         ok, err = validate_required_text(title, "Test case title", min_len=3)
         if not ok:
             flash(err, "danger")
-            return render_template(
-                "add_test_case.html",
-                project=project,
-                projects=projects,
-                requirements=requirements,
-                execution_statuses=VALID_EXECUTION_STATUSES,
-                suggested_code=tc["tc_code"],
-                preselected_req_id="",
-                editing=tc,
-                form_data=request.form,
-            )
+            return _render_tc_form(project, projects, requirements, tc["tc_code"], editing=tc, form_data=request.form)
 
         update_test_case(
             conn,
