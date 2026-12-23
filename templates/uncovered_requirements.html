@@ -7,12 +7,10 @@
   {% endif %}
 {% endblock %}
 
+{% from "_macros.html" import empty_project_state %}
 {% block content %}
 {% if not project or not summary %}
-  <div class="tm-empty-state">
-    <h3 class="font-serif mb-2">No project selected</h3>
-    <a href="{{ url_for('projects.create') }}" class="btn btn-primary">Create Project</a>
-  </div>
+  {{ empty_project_state(url_for("projects.create")) }}
 {% else %}
   <div class="tm-filter-bar d-flex flex-wrap justify-content-between align-items-center gap-2">
     <form method="get" action="{{ url_for('coverage.uncovered_requirements') }}" class="d-flex gap-2 align-items-center">
