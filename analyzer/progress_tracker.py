@@ -55,3 +55,12 @@ def track_execution_progress(test_cases: list[dict[str, Any]]) -> dict[str, Any]
         "execution_pass_rate": execution_pass_rate,
         "by_module": by_module,
     }
+
+
+def compute_execution_pass_rate(progress: dict) -> float:
+    """Compute percentage of executed tests that achieved Passed status."""
+    passed = int(progress.get("passed", 0))
+    failed = int(progress.get("failed", 0))
+    blocked = int(progress.get("blocked", 0))
+    executed = passed + failed + blocked
+    return round((passed / executed) * 100.0, 1) if executed > 0 else 0.0
