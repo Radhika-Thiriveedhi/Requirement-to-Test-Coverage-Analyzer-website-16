@@ -1,0 +1,14 @@
+"""Unit tests for input normalization and field validators."""
+
+from utils.validators import normalize_code, normalize_project_status, validate_required_text
+
+
+def test_code_and_status_normalization():
+    assert normalize_code("  req 42 ", "REQ", 1) == "REQ-42"
+    assert normalize_project_status("Active") == "Active"
+    assert validate_required_text("Valid Req", "Title", min_len=3)[0] is True
+    assert validate_required_text("No", "Title", min_len=5)[0] is False
+
+
+def test_normalize_code_blank_fallback():
+    assert normalize_code("", "TC", 7) == "TC-07"
