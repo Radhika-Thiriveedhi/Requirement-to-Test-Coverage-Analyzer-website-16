@@ -23,3 +23,18 @@ def test_sqlite_tables_created(app_factory):
     with app.app_context():
         tables = {r[0] for r in get_db().execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()}
         assert {"projects", "requirements", "test_cases", "mappings"}.issubset(tables)
+
+
+def test_demo_seed_populates_non_empty_projects(tmp_path):
+    from app import create_app
+    from config import TestingConfig
+
+    class SeedCfg(TestingConfig):
+        SEED_DEMO_DATA = True
+        INSTANCE_DIR = tmp_path / "inst"
+        UPLOAD_FOLDER = tmp_path / "up"
+        REPORTS_FOLDER = tmp_path / "rep"
+        DATABASE_PATH = INSTANCE_DIR / "seed.db"
+
+    client = create_app(SeedCfg).test_client()
+    assert client.get("/api/projects").get_json()["count"] >= 1
