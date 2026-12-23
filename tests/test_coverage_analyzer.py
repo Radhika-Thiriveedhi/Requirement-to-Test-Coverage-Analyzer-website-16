@@ -138,3 +138,10 @@ def test_orphan_test_cases_identified():
     mappings = [{"id": 1, "requirement_id": 1, "test_case_id": 1, "mapping_type": "confirmed", "similarity_score": 0.9, "match_reason": "Manual"}]
     cov = analyze_coverage(reqs, tcs, mappings)
     assert [o["tc_code"] for o in cov["orphan_test_cases"]] == ["T2"]
+
+
+def test_analyze_coverage_zero_tests():
+    from analyzer.coverage_analyzer import analyze_coverage
+
+    cov = analyze_coverage([{"id": 1, "req_code": "R1", "title": "A", "description": "B", "category": "Func", "priority": "Low", "version": 1, "impact_flag": 0}], [], [])
+    assert cov["status_counts"]["uncovered"] == 1
