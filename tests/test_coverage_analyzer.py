@@ -79,3 +79,16 @@ def test_version_snapshot_comparison(tmp_path):
         assert len(cmp_data["newly_covered"]) >= 1
     finally:
         conn.close()
+
+
+def test_coverage_calculator_category_sums():
+    from analyzer.coverage_calculator import calculate_coverage_metrics
+
+    m = calculate_coverage_metrics(
+        [
+            {"coverage_status": "covered", "category": "Auth", "priority": "Critical"},
+            {"coverage_status": "uncovered", "category": "Billing", "priority": "High"},
+        ]
+    )
+    assert m["total_requirements"] == 2
+    assert m["coverage_percentage"] == 50.0
