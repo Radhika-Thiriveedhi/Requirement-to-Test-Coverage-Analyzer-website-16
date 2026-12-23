@@ -31,6 +31,7 @@ def apply_security_headers(response: Any) -> Any:
     """Attach sensible browser hardening headers to Flask responses."""
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+    response.headers.setdefault("Cross-Origin-Opener-Policy", "same-origin")
     response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
     return response
 
@@ -90,3 +91,28 @@ def execution_badge_class(status: str | None) -> str:
     if key == "blocked":
         return "tm-badge-amber"
     return "tm-badge-taupe"
+
+from urllib.parse import urlparse
+
+
+def is_safe_redirect_url(target: str) -> bool:
+    """Validate that a redirect destination stays strictly on local origin."""
+    cleaned = (target or "").strip()
+    if not cleaned or cleaned.startswith("//") or "\\" in cleaned:
+        return False
+    parsed = urlparse(cleaned)
+    return not parsed.scheme and not parsed.netloc and cleaned.startswith("/")
+
+
+def audit_runtime_config(config_obj) -> dict:
+    """Summarize Flask runtime security flags cleanly."""
+    secret = str(config_obj.get("SECRET_KEY", ""))
+    weak = len(secret) < 20 or "workbench-secret" in secret or "dev" in secret.lower()
+    return {
+        "csrf_enabled": bool(config_obj.get("WTF_CSRF_ENABLED", False)),
+        "httponly_cookie": bool(config_obj.get("SESSION_COOKIE_HTTPONLY", False)),
+        "samesite": str(config_obj.get("SESSION_COOKIE_SAMESITE", "")),
+        "testing": bool(config_obj.get("TESTING", False)),
+        "max_content_mb": round(int(config_obj.get("MAX_CONTENT_LENGTH", 0)) / (1024 * 1024), 2),
+        "weak_secret_warning": weak,
+    }
