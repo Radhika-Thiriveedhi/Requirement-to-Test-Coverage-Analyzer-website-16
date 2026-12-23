@@ -28,3 +28,7 @@ def test_project_context_switching(app_factory):
     for prj in projects:
         resp = client.get(f"/requirements?project_id={prj['id']}")
         assert resp.status_code == 200 and prj["code"].encode() in resp.data
+
+
+def test_unknown_project_id_404(app_factory):
+    assert app_factory("p404").test_client().get("/projects/8888").status_code == 404
