@@ -103,19 +103,10 @@ def add_requirement():
         category = request.form.get("category", "Functional")
         priority = request.form.get("priority", "Medium")
 
-        ok_title, err_title = validate_required_text(title, "Requirement title", min_len=3)
-        ok_desc, err_desc = validate_required_text(description, "Requirement description", min_len=5)
-        if not ok_title or not ok_desc:
-            flash(err_title or err_desc, "danger")
-            return render_template(
-                "add_requirement.html",
-                project=project,
-                projects=projects,
-                priorities=VALID_PRIORITIES,
-                suggested_code=suggested_code,
-                editing=None,
-                form_data=request.form,
-            )
+        err_msg = _validate_requirement_fields(title, description)
+        if err_msg:
+            flash(err_msg, "danger")
+            return _render_requirement_form(project, projects, suggested_code, form_data=request.form)
 
         try:
             create_requirement(conn, pid, req_code, title, description, category, priority)
@@ -163,19 +154,10 @@ def edit_requirement(req_id: int):
         priority = request.form.get("priority", req["priority"])
         change_note = request.form.get("change_note", "")
 
-        ok_title, err_title = validate_required_text(title, "Requirement title", min_len=3)
-        ok_desc, err_desc = validate_required_text(description, "Requirement description", min_len=5)
-        if not ok_title or not ok_desc:
-            flash(err_title or err_desc, "danger")
-            return render_template(
-                "add_requirement.html",
-                project=project,
-                projects=projects,
-                priorities=VALID_PRIORITIES,
-                suggested_code=req["req_code"],
-                editing=req,
-                form_data=request.form,
-            )
+        err_msg = _validate_requirement_fields(title, description)
+        if err_msg:
+            flash(err_msg, "danger")
+            return _render_requirement_form(project, projects, req["req_code"], editing=req, form_data=request.form)
 
         impacted = update_requirement(
             conn, req_id, req_code, title, description, category, priority, change_note
