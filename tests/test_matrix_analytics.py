@@ -51,3 +51,8 @@ def test_coverage_analytics_api_endpoints(app_factory):
 
 def test_missing_project_coverage_analytics_404(app_factory):
     assert app_factory("cov404").test_client().get("/api/projects/9999/coverage-analytics").status_code == 404
+
+
+def test_weighted_coverage_fallback_weight():
+    res = compute_weighted_coverage_score([{"priority": "Custom", "coverage_status": "covered"}])
+    assert res["total_weight"] == 2 and res["weighted_coverage_pct"] == 100.0
