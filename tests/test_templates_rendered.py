@@ -13,3 +13,8 @@ def test_active_project_views_include_code(app_factory):
     client.post("/projects/create", data={"code": "HDR-9", "name": "Header Suite"})
     for path in ("/coverage-matrix", "/reports", "/test-cases", "/uncovered-requirements"):
         assert b"HDR-9" in client.get(path).data
+
+
+def test_coverage_analysis_empty_workspace(app_factory):
+    resp = app_factory("emptcov").test_client().get("/coverage-analysis")
+    assert resp.status_code == 200 and b"Create Project" in resp.data
