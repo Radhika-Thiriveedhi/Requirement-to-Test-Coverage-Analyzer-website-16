@@ -61,3 +61,30 @@ def api_project_summary(project_id: int):
             "open_duplicate_count": summary["open_duplicate_count"],
         }
     )
+
+
+@api_bp.route("/projects/<int:project_id>/requirements")
+def api_project_requirements(project_id: int):
+    """List analyzed requirements filtered optionally by priority or category."""
+    project, err = _load_project_or_404(project_id)
+    if err is not None:
+        return err
+    summary = AnalysisEngine.build_project_summary(get_db(), int(project["id"]))
+    reqs = summary["analyzed_requirements"]
+    prio = request.args.get("priority", "").strip()
+    if prio:
+        reqs = [r for r in reqs if r["priority"].lower() == prio.lower()]
+    return jsonify({"ok": True, "count": len(reqs), "requirements": reqs})
+
+
+@api_bp.route("/projects/<int:project_id>/test-cases")
+def api_project_test_cases(project_id: int):
+    """List test cases for a project with optional execution_status filter."""
+    project, err = _load_project_or_404(project_id)
+    if err is not None:
+        return err
+    cases = TestCaseModel.list_by_project(get_db(), int(project["id"]))
+    status = request.args.get("status", "").strip()
+    if status:
+        cases = [c for c in cases if c["execution_status"].lower() == status.lower()]
+    return jsonify({"ok": True, "count": len(cases), "test_cases": cases})
