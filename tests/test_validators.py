@@ -8,3 +8,7 @@ def test_code_and_status_normalization():
     assert normalize_project_status("Active") == "Active"
     assert validate_required_text("Valid Req", "Title", min_len=3)[0] is True
     assert validate_required_text("No", "Title", min_len=5)[0] is False
+
+
+def test_normalize_code_blank_fallback():
+    assert normalize_code("", "TC", 7) == "TC-07"
