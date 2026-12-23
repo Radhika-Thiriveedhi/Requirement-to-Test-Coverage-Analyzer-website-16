@@ -12,3 +12,8 @@ def test_binary_export_signature_checks():
 def test_csv_formula_hygiene_flags_raw_formulas():
     assert verify_csv_export_formula_hygiene("Col\n=BAD()\n")["valid"] is False
     assert verify_csv_export_formula_hygiene("Col\n'=SAFE()\n")["valid"] is True
+
+
+def test_verify_csv_empty_string_returns_invalid():
+    res = verify_csv_export_formula_hygiene("")
+    assert res["valid"] is False and res["rows"] == 0
