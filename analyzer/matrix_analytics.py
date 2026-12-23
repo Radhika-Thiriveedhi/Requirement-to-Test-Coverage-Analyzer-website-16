@@ -52,3 +52,35 @@ def calculate_change_impact_ratio(analyzed_requirements: list[dict[str, Any]]) -
     impacted = sum(1 for r in analyzed_requirements if r.get("coverage_status") == "needs_review")
     pct = round((impacted / total) * 100.0, 1) if total > 0 else 0.0
     return {"needs_review_count": impacted, "impact_pct": pct}
+
+
+def summarize_project_coverage_analytics(summary: dict[str, Any]) -> dict[str, Any]:
+    """Build priority-weighted coverage and gap risk summary for one project."""
+    reqs = summary.get("analyzed_requirements", [])
+    by_cat = summary.get("metrics", {}).get("by_category", [])
+    return {
+        "project_code": summary.get("project", {}).get("code", ""),
+        "weighted_coverage": compute_weighted_coverage_score(reqs),
+        "risk_density": compute_uncovered_risk_density(reqs),
+        "change_impact": calculate_change_impact_ratio(reqs),
+        "category_gaps": rank_uncovered_categories(by_cat, limit=5),
+    }
+
+
+def summarize_workspace_coverage_posture(project_summaries: list[dict[str, Any]]) -> dict[str, Any]:
+    """Aggregate weighted coverage rates across multiple workspace projects."""
+    if not project_summaries:
+        return {"project_count": 0, "avg_weighted_pct": 0.0, "total_exposed": 0}
+    weighted_scores = [
+        float(summarize_project_coverage_analytics(s)["weighted_coverage"]["weighted_coverage_pct"])
+        for s in project_summaries
+    ]
+    exposed = sum(
+        int(summarize_project_coverage_analytics(s)["risk_density"]["exposed_requirements"])
+        for s in project_summaries
+    )
+    return {
+        "project_count": len(project_summaries),
+        "avg_weighted_pct": round(sum(weighted_scores) / len(project_summaries), 1),
+        "total_exposed": exposed,
+    }
