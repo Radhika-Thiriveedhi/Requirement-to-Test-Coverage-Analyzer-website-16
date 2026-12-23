@@ -79,3 +79,10 @@ def test_build_matrix_grid_dimensions():
     mappings = [{"id": 5, "requirement_id": 1, "test_case_id": 10, "mapping_type": "confirmed", "similarity_score": 0.9, "match_reason": "Exact"}]
     grid = build_matrix_grid(reqs, tcs, mappings)
     assert len(grid["requirements"]) == 1 and len(grid["test_cases"]) == 1 and "1:10" in grid["cell_map"]
+
+
+def test_build_matrix_grid_unlinked():
+    from services.mapping_service import build_matrix_grid
+
+    grid = build_matrix_grid([{"id": 1, "req_code": "R1", "title": "A", "coverage_status": "uncovered", "priority": "Low"}], [{"id": 2, "tc_code": "T2", "title": "B", "module": "Gen", "execution_status": "Not Run"}], [])
+    assert grid["cell_map"] == {}
