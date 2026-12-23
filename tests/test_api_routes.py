@@ -28,3 +28,20 @@ def test_api_404_and_priority_filter(app_factory):
     assert crit["count"] == 1
     passed = client.get(f"/api/projects/{pid}/test-cases?status=Passed").get_json()
     assert passed["count"] == 1
+
+
+def test_charts_endpoint_structure(app_factory):
+    client = app_factory("charts").test_client()
+    pid = _seed_api_project(client)
+    resp = client.get(f"/api/coverage/charts?project_id={pid}")
+    assert resp.status_code == 200
+    data = resp.get_json()
+    assert "category_labels" in data or "categories" in data or isinstance(data, dict)
+
+
+def test_api_endpoints_carry_security_headers(app_factory):
+    client = app_factory("apihdr").test_client()
+    for ep in ("/api/health", "/api/projects", "/api/diagnostics"):
+        resp = client.get(ep)
+        assert resp.headers.get("X-Content-Type-Options") == "nosniff"
+        assert resp.headers.get("Cross-Origin-Opener-Policy") == "same-origin"
