@@ -21,6 +21,20 @@ from utils.validators import VALID_EXECUTION_STATUSES, validate_required_text
 test_case_bp = Blueprint("test_cases", __name__)
 
 
+def _render_tc_form(project, projects, requirements, suggested_code, preselected_req_id="", editing=None, form_data=None):
+    return render_template(
+        "add_test_case.html",
+        project=project,
+        projects=projects,
+        requirements=requirements,
+        execution_statuses=VALID_EXECUTION_STATUSES,
+        suggested_code=suggested_code,
+        preselected_req_id=preselected_req_id,
+        editing=editing,
+        form_data={} if form_data is None else form_data,
+    )
+
+
 @test_case_bp.route("/test-cases")
 def list_test_cases():
     """Display active test cases with execution controls and mapped requirements."""
