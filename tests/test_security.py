@@ -54,3 +54,14 @@ def test_404_error_template_returns_404(app_factory):
 def test_audit_runtime_config_short_secret():
     rep = audit_runtime_config({"SECRET_KEY": "tiny", "WTF_CSRF_ENABLED": True, "SESSION_COOKIE_HTTPONLY": True})
     assert rep["weak_secret_warning"] is True
+
+
+def test_session_cookie_flags_defaults(app_factory):
+    app = app_factory("cookies", csrf_enabled=True)
+    assert app.config["SESSION_COOKIE_HTTPONLY"] is True
+    assert app.config["SESSION_COOKIE_SAMESITE"] == "Lax"
+
+
+def test_x_frame_options_present(app_factory):
+    resp = app_factory("xfo").test_client().get("/dashboard")
+    assert resp.headers.get("X-Frame-Options") == "SAMEORIGIN"
