@@ -44,3 +44,11 @@ def rank_uncovered_categories(by_category: list[dict[str, Any]], limit: int = 5)
         }
         for c in ordered[: max(1, int(limit))]
     ]
+
+
+def calculate_change_impact_ratio(analyzed_requirements: list[dict[str, Any]]) -> dict[str, Any]:
+    """Compute share of requirements flagged as needs_review after spec edits."""
+    total = len(analyzed_requirements)
+    impacted = sum(1 for r in analyzed_requirements if r.get("coverage_status") == "needs_review")
+    pct = round((impacted / total) * 100.0, 1) if total > 0 else 0.0
+    return {"needs_review_count": impacted, "impact_pct": pct}
