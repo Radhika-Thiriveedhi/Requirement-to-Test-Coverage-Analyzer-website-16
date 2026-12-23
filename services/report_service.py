@@ -35,6 +35,23 @@ def _timestamp_slug() -> str:
     return datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
 
 
+def _pdf_grid_table_style(header_bg, stripe_bg=CREAM, valign_top: bool = True) -> TableStyle:
+    """Shared ReportLab table layout for executive PDF gaps and duplicate tables."""
+    cmds = [
+        ("BACKGROUND", (0, 0), (-1, 0), header_bg),
+        ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+        ("FONTSIZE", (0, 0), (-1, -1), 8),
+        ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, stripe_bg]),
+        ("GRID", (0, 0), (-1, -1), 0.4, STONE),
+        ("TOPPADDING", (0, 0), (-1, -1), 5),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+    ]
+    if valign_top:
+        cmds.append(("VALIGN", (0, 0), (-1, -1), "TOP"))
+    return TableStyle(cmds)
+
+
 def generate_pdf_report(
     conn: sqlite3.Connection,
     project_id: int,
@@ -162,19 +179,7 @@ def generate_pdf_report(
     if len(gap_rows) == 1:
         gap_rows.append(["—", "—", "All Covered", "0", "No uncovered requirements remaining."])
     gap_table = Table(gap_rows, colWidths=[0.8 * inch, 0.75 * inch, 0.95 * inch, 0.75 * inch, 3.65 * inch])
-    gap_table.setStyle(
-        TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), CRIMSON),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, -1), 8),
-            ("VALIGN", (0, 0), (-1, -1), "TOP"),
-            ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, CREAM]),
-            ("GRID", (0, 0), (-1, -1), 0.4, STONE),
-            ("TOPPADDING", (0, 0), (-1, -1), 5),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
-        ])
-    )
+    gap_table.setStyle(_pdf_grid_table_style(CRIMSON, CREAM, valign_top=True))
     story.extend([gap_table, Spacer(1, 10)])
 
     # 4. Traceability Matrix
@@ -227,18 +232,7 @@ def generate_pdf_report(
                 d["status"].title(),
             ])
         dup_table = Table(dup_rows, colWidths=[2.0 * inch, 2.0 * inch, 0.85 * inch, 1.2 * inch, 0.85 * inch])
-        dup_table.setStyle(
-            TableStyle([
-                ("BACKGROUND", (0, 0), (-1, 0), AMBER),
-                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-                ("FONTSIZE", (0, 0), (-1, -1), 8),
-                ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, CREAM]),
-                ("GRID", (0, 0), (-1, -1), 0.4, STONE),
-                ("TOPPADDING", (0, 0), (-1, -1), 5),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
-            ])
-        )
+        dup_table.setStyle(_pdf_grid_table_style(AMBER, CREAM, valign_top=False))
         story.append(dup_table)
 
     doc.build(story)
