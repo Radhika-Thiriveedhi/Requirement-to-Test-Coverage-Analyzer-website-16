@@ -69,3 +69,11 @@ def test_unknown_priority_filter_returns_empty(app_factory):
 def test_empty_api_projects_list(app_factory):
     res = app_factory("noapiprj").test_client().get("/api/projects").get_json()
     assert res["ok"] is True and res["count"] == 0 and res["projects"] == []
+
+
+def test_api_lists_multiple_projects(app_factory):
+    client = app_factory("multilist").test_client()
+    client.post("/projects/create", data={"code": "P-A", "name": "Alpha"})
+    client.post("/projects/create", data={"code": "P-B", "name": "Beta"})
+    codes = {p["code"] for p in client.get("/api/projects").get_json()["projects"]}
+    assert codes == {"P-A", "P-B"}
