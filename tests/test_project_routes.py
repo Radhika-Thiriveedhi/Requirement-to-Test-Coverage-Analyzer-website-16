@@ -10,3 +10,10 @@ def test_project_create_edit_snapshot_and_delete(app_factory):
     assert client.post(f"/projects/{pid}/snapshot", data={"snapshot_label": "Baseline"}, follow_redirects=True).status_code == 200
     assert client.post(f"/projects/{pid}/delete", follow_redirects=True).status_code == 200
     assert client.get("/api/projects").get_json()["count"] == 0
+
+
+def test_project_invalid_name_rejected(app_factory):
+    client = app_factory("prjbad").test_client()
+    resp = client.post("/projects/create", data={"code": "BAD", "name": "A"}, follow_redirects=True)
+    assert resp.status_code == 200
+    assert client.get("/api/projects").get_json()["count"] == 0
