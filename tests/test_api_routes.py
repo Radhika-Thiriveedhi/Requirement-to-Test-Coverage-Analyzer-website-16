@@ -37,3 +37,11 @@ def test_charts_endpoint_structure(app_factory):
     assert resp.status_code == 200
     data = resp.get_json()
     assert "category_labels" in data or "categories" in data or isinstance(data, dict)
+
+
+def test_api_endpoints_carry_security_headers(app_factory):
+    client = app_factory("apihdr").test_client()
+    for ep in ("/api/health", "/api/projects", "/api/diagnostics"):
+        resp = client.get(ep)
+        assert resp.headers.get("X-Content-Type-Options") == "nosniff"
+        assert resp.headers.get("Cross-Origin-Opener-Policy") == "same-origin"
