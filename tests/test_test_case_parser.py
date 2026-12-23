@@ -48,3 +48,10 @@ def test_parse_structured_tc_text():
     lines = ["TC-201: Verify MFA prompt appears on login", "TC-202: Verify lock after 5 retries"]
     parsed = parse_test_cases_from_document(ExtractedDocument(filename="tc.txt", file_type="txt", text="\n".join(lines), lines=lines))
     assert len(parsed) >= 2
+
+
+def test_parse_empty_tc_text():
+    from analyzer.document_reader import ExtractedDocument
+    from analyzer.test_case_parser import parse_test_cases_from_document
+
+    assert parse_test_cases_from_document(ExtractedDocument(filename="empty.txt", file_type="txt", text="", lines=[])) == []
