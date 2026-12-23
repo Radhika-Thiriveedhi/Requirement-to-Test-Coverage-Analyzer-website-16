@@ -55,3 +55,7 @@ pytest
 - `GET /api/health` & `GET /api/diagnostics`
 - `GET /api/projects`, `GET /api/projects/<id>/summary`, `GET /api/projects/<id>/gaps`
 - Full docs: [docs/API_REFERENCE.md](docs/API_REFERENCE.md)
+
+## Documentation Index
+
+- [Architecture](docs/ARCHITECTURE.md) · [Security](docs/SECURITY.md) · [Matching Engine](docs/MATCHING_ENGINE.md) · [Testing Guide](docs/TESTING_GUIDE.md)
