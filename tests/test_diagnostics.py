@@ -13,3 +13,9 @@ def test_engine_configuration_extracts_thresholds():
 def test_gap_severity_mix_counts_priorities():
     mix = summarize_gap_severity_mix([{"priority": "Critical"}, {"priority": "High"}, {"priority": "Critical"}])
     assert mix == {"Critical": 2, "High": 1, "Medium": 0, "Low": 0}
+
+
+def test_api_diagnostics_endpoint_works(app_factory):
+    resp = app_factory("diag").test_client().get("/api/diagnostics")
+    assert resp.status_code == 200
+    assert resp.get_json()["diagnostics"]["duplicate_threshold"] == 0.60
