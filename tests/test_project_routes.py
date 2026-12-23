@@ -17,3 +17,14 @@ def test_project_invalid_name_rejected(app_factory):
     resp = client.post("/projects/create", data={"code": "BAD", "name": "A"}, follow_redirects=True)
     assert resp.status_code == 200
     assert client.get("/api/projects").get_json()["count"] == 0
+
+
+def test_project_context_switching(app_factory):
+    client = app_factory("switch").test_client()
+    client.post("/projects/create", data={"code": "S1", "name": "Alpha"})
+    client.post("/projects/create", data={"code": "S2", "name": "Beta"})
+    projects = client.get("/api/projects").get_json()["projects"]
+    assert len(projects) == 2
+    for prj in projects:
+        resp = client.get(f"/requirements?project_id={prj['id']}")
+        assert resp.status_code == 200 and prj["code"].encode() in resp.data
