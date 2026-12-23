@@ -48,3 +48,13 @@ def test_near_identical_scripts_flagged():
     ]
     dups = detect_duplicate_tests(tcs, threshold=0.55)
     assert len(dups) == 1
+
+
+def test_archived_tests_excluded_from_dups():
+    from analyzer.duplicate_detector import detect_duplicate_tests
+
+    tcs = [
+        {"id": 1, "tc_code": "TC-1", "title": "Verify login", "description": "Submit form", "steps": "Click", "expected_result": "Pass", "is_archived": 1},
+        {"id": 2, "tc_code": "TC-2", "title": "Verify login", "description": "Submit form", "steps": "Click", "expected_result": "Pass", "is_archived": 0},
+    ]
+    assert detect_duplicate_tests(tcs, threshold=0.50) == []
