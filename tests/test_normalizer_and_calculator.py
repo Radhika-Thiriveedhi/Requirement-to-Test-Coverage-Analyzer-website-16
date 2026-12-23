@@ -1,0 +1,29 @@
+"""Unit tests for requirement normalization, execution progress, and gap scoring."""
+
+from analyzer.gap_detector import detect_coverage_gaps
+from analyzer.progress_tracker import track_execution_progress
+from analyzer.requirement_normalizer import normalize_requirement_text
+
+
+def test_normalizer_and_execution_progress_tracker():
+    norm = normalize_requirement_text("OAuth Token Rotation", "Users authenticate via multi-factor OAuth tokens!")
+    assert norm and "token" in norm.lower()
+    prog = track_execution_progress(
+        [
+            {"execution_status": "Passed"},
+            {"execution_status": "Failed"},
+            {"execution_status": "Blocked"},
+            {"execution_status": "Not Run"},
+        ]
+    )
+    assert prog["total_test_cases"] == 4 and prog["passed_count"] == 1 and prog["failed_count"] == 1
+
+
+def test_gap_detector_orders_critical_first():
+    gaps = detect_coverage_gaps(
+        [
+            {"id": 1, "req_code": "R1", "title": "Footer copyright year", "description": "Display 2026", "category": "UI", "priority": "Low", "coverage_status": "uncovered", "suggested_count": 0},
+            {"id": 2, "req_code": "R2", "title": "Payment encryption", "description": "Encrypt payment token payload", "category": "Security", "priority": "Critical", "coverage_status": "uncovered", "suggested_count": 0},
+        ]
+    )
+    assert [g["req_code"] for g in gaps] == ["R2", "R1"]
