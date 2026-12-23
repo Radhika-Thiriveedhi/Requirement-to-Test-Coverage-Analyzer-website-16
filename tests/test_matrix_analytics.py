@@ -73,3 +73,10 @@ def test_coverage_analytics_headers(app_factory):
     resp = app_factory("covhdr").test_client().get("/api/analytics/coverage")
     assert resp.headers.get("X-Content-Type-Options") == "nosniff"
     assert resp.headers.get("Cross-Origin-Opener-Policy") == "same-origin"
+
+
+def test_summarize_project_coverage_empty_safe():
+    from analyzer.matrix_analytics import summarize_project_coverage_analytics
+
+    out = summarize_project_coverage_analytics({"project": {"code": "EMPTY"}})
+    assert out["project_code"] == "EMPTY" and out["risk_density"]["band"] == "Clear"
