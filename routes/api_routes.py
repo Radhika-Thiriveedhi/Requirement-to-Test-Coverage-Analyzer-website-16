@@ -88,3 +88,21 @@ def api_project_test_cases(project_id: int):
     if status:
         cases = [c for c in cases if c["execution_status"].lower() == status.lower()]
     return jsonify({"ok": True, "count": len(cases), "test_cases": cases})
+
+
+@api_bp.route("/projects/<int:project_id>/gaps")
+def api_project_gaps(project_id: int):
+    """Return ranked uncovered requirement gaps for a workspace project."""
+    project, err = _load_project_or_404(project_id)
+    if err is not None:
+        return err
+    summary = AnalysisEngine.build_project_summary(get_db(), int(project["id"]))
+    return jsonify({"ok": True, "count": len(summary["gaps"]), "gaps": summary["gaps"]})
+
+
+@api_bp.route("/diagnostics")
+def api_diagnostics():
+    """Return active TF-IDF matching thresholds and project workspace count."""
+    from analyzer.diagnostics import summarize_engine_configuration
+
+    return jsonify({"ok": True, "diagnostics": summarize_engine_configuration(current_app.config)})
