@@ -69,3 +69,20 @@ def test_uncovered_requirements_priority_filter(app_factory):
 
 def test_uncovered_requirements_empty_filter(app_factory):
     assert app_factory("uncovempty").test_client().get("/uncovered-requirements").status_code == 200
+
+
+def test_build_matrix_grid_dimensions():
+    from services.mapping_service import build_matrix_grid
+
+    reqs = [{"id": 1, "req_code": "R1", "title": "Login", "coverage_status": "covered", "priority": "High"}]
+    tcs = [{"id": 10, "tc_code": "T1", "title": "Test login", "module": "Auth", "execution_status": "Passed"}]
+    mappings = [{"id": 5, "requirement_id": 1, "test_case_id": 10, "mapping_type": "confirmed", "similarity_score": 0.9, "match_reason": "Exact"}]
+    grid = build_matrix_grid(reqs, tcs, mappings)
+    assert len(grid["requirements"]) == 1 and len(grid["test_cases"]) == 1 and "1:10" in grid["cell_map"]
+
+
+def test_build_matrix_grid_unlinked():
+    from services.mapping_service import build_matrix_grid
+
+    grid = build_matrix_grid([{"id": 1, "req_code": "R1", "title": "A", "coverage_status": "uncovered", "priority": "Low"}], [{"id": 2, "tc_code": "T2", "title": "B", "module": "Gen", "execution_status": "Not Run"}], [])
+    assert grid["cell_map"] == {}
