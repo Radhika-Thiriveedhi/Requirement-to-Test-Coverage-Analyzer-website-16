@@ -30,3 +30,8 @@ def test_requirements_listing_filters(app_factory):
     client.post("/requirements/add", data={"req_code": "R1", "title": "Audit trail export", "description": "Export audit log entries safely", "priority": "High"})
     resp = client.get("/requirements?search=Audit&priority=High")
     assert resp.status_code == 200 and b"R1" in resp.data
+
+
+def test_requirements_empty_project_renders_macro(app_factory):
+    resp = app_factory("reqempty").test_client().get("/requirements")
+    assert resp.status_code == 200
