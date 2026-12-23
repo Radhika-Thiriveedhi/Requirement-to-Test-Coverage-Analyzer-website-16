@@ -36,3 +36,11 @@ def test_coop_header_and_csrf_403(app_factory):
     assert resp.headers.get("Cross-Origin-Opener-Policy") == "same-origin"
     blocked = client.post("/projects/create", data={"code": "SEC-1", "name": "Blocked"})
     assert blocked.status_code == 403
+
+
+def test_csv_formula_cell_escaping():
+    from utils.validators import sanitize_csv_cell
+
+    for dangerous in ("=CMD()", "+1+1", "-2+3", "@SUM"):
+        assert sanitize_csv_cell(dangerous).startswith("'")
+    assert sanitize_csv_cell("REQ-001") == "REQ-001"
