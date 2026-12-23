@@ -574,3 +574,13 @@ textarea:focus-visible {
     transition-duration: 0.01ms !important;
   }
 }
+
+
+@media print {
+  .tm-sidebar,
+  .tm-topbar,
+  .tm-filter-bar,
+  .btn {
+    display: none !important;
+  }
+}
