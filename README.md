@@ -59,3 +59,7 @@ pytest
 ## Documentation Index
 
 - [Architecture](docs/ARCHITECTURE.md) · [Security](docs/SECURITY.md) · [Matching Engine](docs/MATCHING_ENGINE.md) · [Testing Guide](docs/TESTING_GUIDE.md)
+
+## Quality & Continuous Integration
+
+Every commit runs automated pytest verification, static hygiene/duplication scanning (`scripts/check_quality.py`), and offline Flask smoke checks (`scripts/verify_platform.py`).
