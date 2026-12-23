@@ -49,3 +49,9 @@ Open `http://127.0.0.1:5056` in your browser. Two showcase projects (`AUTH-01` 8
 cd TestMap
 pytest
 ```
+
+## JSON REST API
+
+- `GET /api/health` & `GET /api/diagnostics`
+- `GET /api/projects`, `GET /api/projects/<id>/summary`, `GET /api/projects/<id>/gaps`
+- Full docs: [docs/API_REFERENCE.md](docs/API_REFERENCE.md)
