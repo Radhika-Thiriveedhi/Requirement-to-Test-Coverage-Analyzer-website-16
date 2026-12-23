@@ -34,3 +34,9 @@ def test_compute_execution_pass_rate_edges():
 
     assert compute_execution_pass_rate({"passed": 0, "failed": 0, "blocked": 0}) == 0.0
     assert compute_execution_pass_rate({"passed": 3, "failed": 1, "blocked": 0}) == 75.0
+
+
+def test_normalizer_folds_plurals_and_synonyms():
+    a = normalize_requirement_text("Users payments", "Validate users authentication payments")
+    b = normalize_requirement_text("User payment", "Validate user authentication payment")
+    assert len(set(a.split()) & set(b.split())) >= 2
