@@ -57,3 +57,10 @@ def test_api_test_cases_status_filter_empty(app_factory):
     pid = _seed_api_project(client)
     res = client.get(f"/api/projects/{pid}/test-cases?status=Blocked").get_json()
     assert res["ok"] is True and res["count"] == 0
+
+
+def test_unknown_priority_filter_returns_empty(app_factory):
+    client = app_factory("apiprio").test_client()
+    pid = _seed_api_project(client)
+    res = client.get(f"/api/projects/{pid}/requirements?priority=Low").get_json()
+    assert res["ok"] is True and res["count"] == 0
