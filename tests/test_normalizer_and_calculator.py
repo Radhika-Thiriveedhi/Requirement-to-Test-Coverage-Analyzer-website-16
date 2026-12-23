@@ -17,3 +17,13 @@ def test_normalizer_and_execution_progress_tracker():
         ]
     )
     assert prog["total_test_cases"] == 4 and prog["passed_count"] == 1 and prog["failed_count"] == 1
+
+
+def test_gap_detector_orders_critical_first():
+    gaps = detect_coverage_gaps(
+        [
+            {"id": 1, "req_code": "R1", "title": "Footer copyright year", "description": "Display 2026", "category": "UI", "priority": "Low", "coverage_status": "uncovered", "suggested_count": 0},
+            {"id": 2, "req_code": "R2", "title": "Payment encryption", "description": "Encrypt payment token payload", "category": "Security", "priority": "Critical", "coverage_status": "uncovered", "suggested_count": 0},
+        ]
+    )
+    assert [g["req_code"] for g in gaps] == ["R2", "R1"]
