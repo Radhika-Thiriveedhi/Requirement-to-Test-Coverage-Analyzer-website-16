@@ -35,3 +35,11 @@ def test_safe_file_size_missing_path(tmp_path):
     sub = tmp_path / "nested" / "dir"
     ensure_directory(sub)
     assert sub.exists() and safe_file_size(sub / "missing.pdf") == 0
+
+
+def test_safe_file_size_real_file(tmp_path):
+    from utils.file_handler import safe_file_size
+
+    f = tmp_path / "data.txt"
+    f.write_bytes(b"hello")
+    assert safe_file_size(f) == 5
