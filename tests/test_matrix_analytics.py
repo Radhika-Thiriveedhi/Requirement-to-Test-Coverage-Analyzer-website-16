@@ -47,3 +47,7 @@ def test_coverage_analytics_api_endpoints(app_factory):
     pid = client.get("/api/projects").get_json()["projects"][0]["id"]
     single = client.get(f"/api/projects/{pid}/coverage-analytics").get_json()
     assert single["ok"] is True and single["coverage"]["risk_density"]["exposed_requirements"] == 1
+
+
+def test_missing_project_coverage_analytics_404(app_factory):
+    assert app_factory("cov404").test_client().get("/api/projects/9999/coverage-analytics").status_code == 404
