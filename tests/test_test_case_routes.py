@@ -30,3 +30,12 @@ def test_delete_test_case_route(app_factory):
     client.post("/projects/create", data={"code": "TD-1", "name": "TC Delete"})
     client.post("/test-cases/add", data={"tc_code": "TC-1", "title": "Temporary test scenario"})
     assert client.post("/test-cases/1/delete", follow_redirects=True).status_code == 200
+
+
+def test_testing_progress_renders_metrics(app_factory):
+    client = app_factory("prog").test_client()
+    client.post("/projects/create", data={"code": "PRG-1", "name": "Progress Check"})
+    client.post("/test-cases/add", data={"tc_code": "T1", "title": "Check pass metric", "execution_status": "Passed"})
+    client.post("/test-cases/add", data={"tc_code": "T2", "title": "Check fail metric", "execution_status": "Failed"})
+    resp = client.get("/testing-progress")
+    assert resp.status_code == 200 and b"50" in resp.data
