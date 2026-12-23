@@ -21,3 +21,18 @@ def test_csv_matrix_export_download(app_factory):
     client.post("/requirements/add", data={"req_code": "R1", "title": "Cart summary", "description": "Show subtotal accurately"})
     res = client.post("/reports/generate", data={"format": "csv_matrix", "download_now": "1"})
     assert res.status_code == 200 and b"R1" in res.data
+
+
+def test_reports_hub_records_generated_pdf(app_factory):
+    client = app_factory("rephub").test_client()
+    client.post("/projects/create", data={"code": "RH-1", "name": "Hub Check"})
+    client.post("/reports/generate", data={"format": "pdf"})
+    hub = client.get("/reports")
+    assert hub.status_code == 200 and b"PDF" in hub.data
+
+
+def test_unknown_report_format_handled(app_factory):
+    client = app_factory("repbad").test_client()
+    client.post("/projects/create", data={"code": "RB-1", "name": "Bad Format"})
+    resp = client.post("/reports/generate", data={"format": "unknown_fmt"}, follow_redirects=True)
+    assert resp.status_code == 200
