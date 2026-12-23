@@ -8,3 +8,7 @@ uploads/
 generated_reports/
 .env
 *.db
+
+*.swp
+*.tmp
+.DS_Store
