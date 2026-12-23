@@ -36,3 +36,9 @@ def test_duplicate_tests_empty_project_view(app_factory):
     client = app_factory("dupview").test_client()
     assert client.get("/duplicate-tests").status_code == 200
     assert client.get("/coverage-matrix").status_code == 200
+
+
+def test_invalid_mapping_action_handled_safely(app_factory):
+    client = app_factory("maperr").test_client()
+    resp = client.post("/coverage/mapping/confirm", json={"mapping_id": 99999})
+    assert resp.status_code in (200, 400, 404)
