@@ -79,3 +79,13 @@ def validate_required_text(value: str | None, field_name: str, min_len: int = 2)
     if len(cleaned) < min_len:
         return False, f"{field_name} must be at least {min_len} characters long."
     return True, ""
+
+
+def sanitize_csv_cell(value: object) -> str:
+    """Escape leading spreadsheet formula characters to prevent CSV formula injection."""
+    if value is None:
+        return ""
+    text = str(value)
+    if text and text[0] in ("=", "+", "-", "@", "\t", "\r"):
+        return "'" + text
+    return text
