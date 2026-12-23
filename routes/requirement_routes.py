@@ -19,6 +19,26 @@ from utils.validators import VALID_PRIORITIES, validate_required_text
 requirement_bp = Blueprint("requirements", __name__)
 
 
+def _render_requirement_form(project, projects, suggested_code, editing=None, form_data=None):
+    return render_template(
+        "add_requirement.html",
+        project=project,
+        projects=projects,
+        priorities=VALID_PRIORITIES,
+        suggested_code=suggested_code,
+        editing=editing,
+        form_data={} if form_data is None else form_data,
+    )
+
+
+def _validate_requirement_fields(title: str, description: str) -> str | None:
+    ok_title, err_title = validate_required_text(title, "Requirement title", min_len=3)
+    ok_desc, err_desc = validate_required_text(description, "Requirement description", min_len=5)
+    if not ok_title or not ok_desc:
+        return err_title or err_desc
+    return None
+
+
 @requirement_bp.route("/requirements")
 def list_requirements():
     """Display project requirements with live coverage status, impact alerts, and filters."""
