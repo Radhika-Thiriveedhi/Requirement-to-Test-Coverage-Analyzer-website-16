@@ -29,3 +29,10 @@ def test_reports_hub_records_generated_pdf(app_factory):
     client.post("/reports/generate", data={"format": "pdf"})
     hub = client.get("/reports")
     assert hub.status_code == 200 and b"PDF" in hub.data
+
+
+def test_unknown_report_format_handled(app_factory):
+    client = app_factory("repbad").test_client()
+    client.post("/projects/create", data={"code": "RB-1", "name": "Bad Format"})
+    resp = client.post("/reports/generate", data={"format": "unknown_fmt"}, follow_redirects=True)
+    assert resp.status_code == 200
