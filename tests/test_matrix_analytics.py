@@ -67,3 +67,9 @@ def test_count_pending_suggestions():
     from analyzer.matrix_analytics import count_pending_suggestions
 
     assert count_pending_suggestions([{"mapping_type": "suggested"}, {"mapping_type": "confirmed"}]) == 1
+
+
+def test_coverage_analytics_headers(app_factory):
+    resp = app_factory("covhdr").test_client().get("/api/analytics/coverage")
+    assert resp.headers.get("X-Content-Type-Options") == "nosniff"
+    assert resp.headers.get("Cross-Origin-Opener-Policy") == "same-origin"
