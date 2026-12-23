@@ -10,3 +10,8 @@
 - `GET /api/projects/<id>/requirements` — Filterable requirement list.
 - `GET /api/projects/<id>/test-cases` — Filterable test case suite.
 - `GET /api/projects/<id>/gaps` — Prioritized uncovered gaps.
+
+## Coverage Matrix Analytics Endpoints
+
+- `GET /api/analytics/coverage` — Cross-project weighted coverage posture.
+- `GET /api/projects/<id>/coverage-analytics` — Project gap density & category breakdown.
