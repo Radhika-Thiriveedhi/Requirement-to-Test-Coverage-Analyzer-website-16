@@ -40,3 +40,7 @@ def test_normalizer_folds_plurals_and_synonyms():
     a = normalize_requirement_text("Users payments", "Validate users authentication payments")
     b = normalize_requirement_text("User payment", "Validate user authentication payment")
     assert len(set(a.split()) & set(b.split())) >= 2
+
+
+def test_normalizer_blank_text():
+    assert normalize_requirement_text("   ", "   ") == ""
