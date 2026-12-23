@@ -74,3 +74,12 @@ def test_missing_file_raises_os_error(tmp_path):
 
     with pytest.raises((FileNotFoundError, ValueError)):
         read_document(tmp_path / "missing.txt")
+
+
+def test_sample_data_files_are_non_empty():
+    from config import BASE_DIR
+
+    sample_dir = BASE_DIR / "sample_data"
+    assert sample_dir.exists()
+    files = [p for p in sample_dir.iterdir() if p.is_file()]
+    assert len(files) >= 2
