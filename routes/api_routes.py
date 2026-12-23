@@ -61,3 +61,17 @@ def api_project_summary(project_id: int):
             "open_duplicate_count": summary["open_duplicate_count"],
         }
     )
+
+
+@api_bp.route("/projects/<int:project_id>/requirements")
+def api_project_requirements(project_id: int):
+    """List analyzed requirements filtered optionally by priority or category."""
+    project, err = _load_project_or_404(project_id)
+    if err is not None:
+        return err
+    summary = AnalysisEngine.build_project_summary(get_db(), int(project["id"]))
+    reqs = summary["analyzed_requirements"]
+    prio = request.args.get("priority", "").strip()
+    if prio:
+        reqs = [r for r in reqs if r["priority"].lower() == prio.lower()]
+    return jsonify({"ok": True, "count": len(reqs), "requirements": reqs})
