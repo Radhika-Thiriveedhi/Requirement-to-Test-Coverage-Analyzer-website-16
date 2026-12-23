@@ -86,3 +86,13 @@ def test_build_matrix_grid_unlinked():
 
     grid = build_matrix_grid([{"id": 1, "req_code": "R1", "title": "A", "coverage_status": "uncovered", "priority": "Low"}], [{"id": 2, "tc_code": "T2", "title": "B", "module": "Gen", "execution_status": "Not Run"}], [])
     assert grid["cell_map"] == {}
+
+
+def test_identical_tests_surface_in_duplicate_view(app_factory):
+    client = app_factory("dupui").test_client()
+    client.post("/projects/create", data={"code": "DU-1", "name": "Dup UI"})
+    for code in ("T1", "T2"):
+        client.post("/test-cases/add", data={"tc_code": code, "title": "Verify OAuth token refresh", "description": "Check token refresh succeeds before expiry", "steps": "Request refresh token"})
+    client.post("/coverage/analyze")
+    resp = client.get("/duplicate-tests")
+    assert resp.status_code == 200 and b"T1" in resp.data
