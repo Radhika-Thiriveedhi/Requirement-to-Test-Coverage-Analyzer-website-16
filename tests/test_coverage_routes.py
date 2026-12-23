@@ -65,3 +65,7 @@ def test_uncovered_requirements_priority_filter(app_factory):
     client.post("/requirements/add", data={"req_code": "R1", "title": "Admin audit trail", "description": "Record admin actions securely", "priority": "Critical"})
     resp = client.get("/uncovered-requirements?priority=Critical")
     assert resp.status_code == 200 and b"R1" in resp.data
+
+
+def test_uncovered_requirements_empty_filter(app_factory):
+    assert app_factory("uncovempty").test_client().get("/uncovered-requirements").status_code == 200
