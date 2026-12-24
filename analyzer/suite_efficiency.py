@@ -23,3 +23,10 @@ def compute_suite_execution_health(execution: dict[str, Any]) -> dict[str, Any]:
         "pass_pct": pass_pct,
         "has_failures": (failed + blocked) > 0,
     }
+
+
+def calculate_duplicate_bloat_ratio(total_tests: int, open_duplicates: int) -> float:
+    """Estimate percentage of test suite affected by unresolved duplicate pairs."""
+    if total_tests <= 0:
+        return 0.0
+    return min(100.0, round((max(0, open_duplicates) * 2 / total_tests) * 100.0, 1))
