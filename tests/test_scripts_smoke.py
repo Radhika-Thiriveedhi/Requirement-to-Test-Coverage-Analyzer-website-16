@@ -30,3 +30,9 @@ def test_hygiene_checks_empty():
     from scripts.check_quality import run_hygiene_checks
 
     assert run_hygiene_checks() == []
+
+
+def test_smoke_verifies_analytics_endpoints():
+    from scripts.verify_platform import run_smoke_verification
+
+    assert run_smoke_verification().get("analytics_checked") is True
