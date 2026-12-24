@@ -15,3 +15,8 @@
 
 - `GET /api/analytics/coverage` — Cross-project weighted coverage posture.
 - `GET /api/projects/<id>/coverage-analytics` — Project gap density & category breakdown.
+
+## Suite Efficiency Endpoints
+
+- `GET /api/analytics/suite-efficiency` — Workspace execution readiness & release gate summary.
+- `GET /api/projects/<id>/efficiency-audit` — Per-project bloat & module failure ranking.
