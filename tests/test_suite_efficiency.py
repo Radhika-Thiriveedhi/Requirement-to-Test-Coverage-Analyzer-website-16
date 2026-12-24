@@ -67,3 +67,8 @@ def test_efficiency_endpoint_headers(app_factory):
     resp = app_factory("effhdr").test_client().get("/api/analytics/suite-efficiency")
     assert resp.headers.get("X-Content-Type-Options") == "nosniff"
     assert resp.headers.get("Cross-Origin-Opener-Policy") == "same-origin"
+
+
+def test_bloat_cap_and_clean_headline():
+    assert calculate_duplicate_bloat_ratio(2, 5) == 100.0
+    assert "Zero failing" in format_efficiency_headline([{"module": "Core", "issues": 0}])
