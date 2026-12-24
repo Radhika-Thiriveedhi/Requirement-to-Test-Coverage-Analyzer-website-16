@@ -140,3 +140,15 @@ def api_workspace_efficiency():
     projects = ProjectModel.list_all(conn)
     summaries = [AnalysisEngine.build_project_summary(conn, int(p["id"])) for p in projects]
     return jsonify({"ok": True, "efficiency": summarize_workspace_efficiency(summaries)})
+
+
+@api_bp.route("/projects/<int:project_id>/efficiency-audit")
+def api_project_efficiency_audit(project_id: int):
+    """Return single-project suite efficiency, bloat ratio, and module readiness."""
+    from analyzer.suite_efficiency import audit_project_suite_efficiency
+
+    project, err = _load_project_or_404(project_id)
+    if err is not None:
+        return err
+    summary = AnalysisEngine.build_project_summary(get_db(), int(project["id"]))
+    return jsonify({"ok": True, "efficiency": audit_project_suite_efficiency(summary)})
