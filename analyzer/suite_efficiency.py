@@ -86,3 +86,12 @@ def summarize_workspace_efficiency(project_summaries: list[dict[str, Any]]) -> d
     blocked = sum(1 for a in audits if a["release_gate"]["label"] == "Blocked")
     grade = "A" if blocked == 0 and ready == len(audits) else ("B" if blocked == 0 else "C")
     return {"evaluated_projects": len(audits), "release_ready_count": ready, "blocked_count": blocked, "grade": grade}
+
+
+def format_efficiency_headline(modules: list[dict[str, Any]]) -> str:
+    """Format concise module failure headline for dashboards."""
+    failing = [m for m in modules if m["issues"] > 0]
+    if not failing:
+        return "Zero failing or blocked test modules."
+    top = ", ".join(f"{m['module']} ({m['issues']} issues)" for m in failing[:3])
+    return f"Modules needing triage: {top}"
