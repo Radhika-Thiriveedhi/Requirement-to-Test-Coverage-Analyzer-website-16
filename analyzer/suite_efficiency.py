@@ -52,3 +52,26 @@ def rank_failing_modules(test_cases: list[dict[str, Any]]) -> list[dict[str, Any
         for mod, vals in buckets.items()
     ]
     return sorted(rows, key=lambda r: (-r["issues"], -r["total"], r["module"]))
+
+
+def format_release_gate_badge(coverage_pct: float, has_failures: bool) -> dict[str, str]:
+    """Map coverage completeness and failure presence into release gate status."""
+    if has_failures:
+        return {"label": "Blocked", "tone": "crimson"}
+    if float(coverage_pct) >= 85.0:
+        return {"label": "Release Ready", "tone": "sage"}
+    return {"label": "In Verification", "tone": "amber"}
+
+
+def audit_project_suite_efficiency(summary: dict[str, Any]) -> dict[str, Any]:
+    """Assemble execution health, duplicate bloat, failing modules, and release gate."""
+    exec_health = compute_suite_execution_health(summary.get("execution", {}))
+    bloat = calculate_duplicate_bloat_ratio(exec_health["total_tests"], int(summary.get("open_duplicate_count", 0)))
+    cov_pct = float(summary.get("metrics", {}).get("coverage_percentage", 0.0))
+    return {
+        "project_code": summary.get("project", {}).get("code", ""),
+        "execution_health": exec_health,
+        "duplicate_bloat_pct": bloat,
+        "module_hotspots": rank_failing_modules(summary.get("test_cases", [])),
+        "release_gate": format_release_gate_badge(cov_pct, exec_health["has_failures"]),
+    }
