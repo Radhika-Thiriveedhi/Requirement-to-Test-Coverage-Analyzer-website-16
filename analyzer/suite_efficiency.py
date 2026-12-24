@@ -75,3 +75,23 @@ def audit_project_suite_efficiency(summary: dict[str, Any]) -> dict[str, Any]:
         "module_hotspots": rank_failing_modules(summary.get("test_cases", [])),
         "release_gate": format_release_gate_badge(cov_pct, exec_health["has_failures"]),
     }
+
+
+def summarize_workspace_efficiency(project_summaries: list[dict[str, Any]]) -> dict[str, Any]:
+    """Summarize execution readiness and duplicate bloat across all projects."""
+    if not project_summaries:
+        return {"evaluated_projects": 0, "release_ready_count": 0, "blocked_count": 0, "grade": "A"}
+    audits = [audit_project_suite_efficiency(s) for s in project_summaries]
+    ready = sum(1 for a in audits if a["release_gate"]["label"] == "Release Ready")
+    blocked = sum(1 for a in audits if a["release_gate"]["label"] == "Blocked")
+    grade = "A" if blocked == 0 and ready == len(audits) else ("B" if blocked == 0 else "C")
+    return {"evaluated_projects": len(audits), "release_ready_count": ready, "blocked_count": blocked, "grade": grade}
+
+
+def format_efficiency_headline(modules: list[dict[str, Any]]) -> str:
+    """Format concise module failure headline for dashboards."""
+    failing = [m for m in modules if m["issues"] > 0]
+    if not failing:
+        return "Zero failing or blocked test modules."
+    top = ", ".join(f"{m['module']} ({m['issues']} issues)" for m in failing[:3])
+    return f"Modules needing triage: {top}"
