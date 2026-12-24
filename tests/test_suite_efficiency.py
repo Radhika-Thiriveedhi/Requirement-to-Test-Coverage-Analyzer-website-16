@@ -31,3 +31,18 @@ def test_release_gate_and_module_ranking():
     )
     assert mods[0]["module"] == "Auth"
     assert "Auth" in format_efficiency_headline(mods)
+
+
+def test_efficiency_api_endpoints(app_factory):
+    client = app_factory("effapi").test_client()
+    client.post("/projects/create", data={"code": "EF-1", "name": "Efficiency Suite"})
+    client.post("/test-cases/add", data={"tc_code": "T1", "title": "Check checkout", "module": "Checkout", "execution_status": "Failed"})
+    ws = client.get("/api/analytics/suite-efficiency").get_json()
+    assert ws["ok"] is True and ws["efficiency"]["blocked_count"] == 1
+    pid = client.get("/api/projects").get_json()["projects"][0]["id"]
+    single = client.get(f"/api/projects/{pid}/efficiency-audit").get_json()
+    assert single["ok"] is True and single["efficiency"]["release_gate"]["label"] == "Blocked"
+
+
+def test_missing_project_efficiency_404(app_factory):
+    assert app_factory("eff404").test_client().get("/api/projects/9999/efficiency-audit").status_code == 404
