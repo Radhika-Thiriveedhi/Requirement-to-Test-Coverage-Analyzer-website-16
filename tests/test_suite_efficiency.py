@@ -42,3 +42,7 @@ def test_efficiency_api_endpoints(app_factory):
     pid = client.get("/api/projects").get_json()["projects"][0]["id"]
     single = client.get(f"/api/projects/{pid}/efficiency-audit").get_json()
     assert single["ok"] is True and single["efficiency"]["release_gate"]["label"] == "Blocked"
+
+
+def test_missing_project_efficiency_404(app_factory):
+    assert app_factory("eff404").test_client().get("/api/projects/9999/efficiency-audit").status_code == 404
