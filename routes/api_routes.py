@@ -129,3 +129,14 @@ def api_project_coverage_analytics(project_id: int):
         return err
     summary = AnalysisEngine.build_project_summary(get_db(), int(project["id"]))
     return jsonify({"ok": True, "coverage": summarize_project_coverage_analytics(summary)})
+
+
+@api_bp.route("/analytics/suite-efficiency")
+def api_workspace_efficiency():
+    """Return cross-project suite execution readiness and release gate telemetry."""
+    from analyzer.suite_efficiency import summarize_workspace_efficiency
+
+    conn = get_db()
+    projects = ProjectModel.list_all(conn)
+    summaries = [AnalysisEngine.build_project_summary(conn, int(p["id"])) for p in projects]
+    return jsonify({"ok": True, "efficiency": summarize_workspace_efficiency(summaries)})
