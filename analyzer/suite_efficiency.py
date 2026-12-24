@@ -30,3 +30,25 @@ def calculate_duplicate_bloat_ratio(total_tests: int, open_duplicates: int) -> f
     if total_tests <= 0:
         return 0.0
     return min(100.0, round((max(0, open_duplicates) * 2 / total_tests) * 100.0, 1))
+
+
+def rank_failing_modules(test_cases: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Group test cases by module ordered by highest failure/blocked counts."""
+    buckets: dict[str, dict[str, int]] = {}
+    for tc in test_cases:
+        mod = str(tc.get("module", "General") or "General")
+        entry = buckets.setdefault(mod, {"total": 0, "passed": 0, "failed": 0, "blocked": 0})
+        entry["total"] += 1
+        st = str(tc.get("execution_status", "Not Run"))
+        if st == "Passed":
+            entry["passed"] += 1
+        elif st == "Failed":
+            entry["failed"] += 1
+        elif st == "Blocked":
+            entry["blocked"] += 1
+
+    rows = [
+        {"module": mod, **vals, "issues": vals["failed"] + vals["blocked"]}
+        for mod, vals in buckets.items()
+    ]
+    return sorted(rows, key=lambda r: (-r["issues"], -r["total"], r["module"]))
