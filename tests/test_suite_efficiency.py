@@ -77,3 +77,8 @@ def test_bloat_cap_and_clean_headline():
 def test_workspace_efficiency_grade_b():
     res = summarize_workspace_efficiency([{"project": {"code": "G1"}, "metrics": {"coverage_percentage": 50.0}, "execution": {"total_tests": 2, "passed": 2}, "open_duplicate_count": 0, "test_cases": []}])
     assert res["grade"] == "B" and res["blocked_count"] == 0
+
+
+def test_blank_module_defaults_to_general():
+    mods = rank_failing_modules([{"module": "", "execution_status": "Blocked"}])
+    assert mods[0]["module"] == "General" and mods[0]["blocked"] == 1
