@@ -63,3 +63,9 @@ pytest
 ## Quality & Continuous Integration
 
 Every commit runs automated pytest verification, static hygiene/duplication scanning (`scripts/check_quality.py`), and offline Flask smoke checks (`scripts/verify_platform.py`).
+
+## Analytics & Governance APIs
+
+- Priority-Weighted Coverage (`GET /api/analytics/coverage`) — [docs/COVERAGE_ANALYTICS.md](docs/COVERAGE_ANALYTICS.md)
+- Suite Execution Readiness (`GET /api/analytics/suite-efficiency`) — [docs/SUITE_EFFICIENCY.md](docs/SUITE_EFFICIENCY.md)
+- [Contributors Roster](docs/CONTRIBUTORS.md) & [Contribution Guide](docs/CONTRIBUTING_GUIDE.md)
