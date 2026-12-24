@@ -18,3 +18,7 @@ def test_repo_hygiene_and_duplication_zero():
 def test_wsgi_application_is_initialized():
     assert wsgi.application is not None
     assert wsgi.application.url_map is not None
+
+
+def test_sample_data_present():
+    assert len(list((ROOT / "sample_data").iterdir())) >= 2
