@@ -46,3 +46,18 @@ def test_efficiency_api_endpoints(app_factory):
 
 def test_missing_project_efficiency_404(app_factory):
     assert app_factory("eff404").test_client().get("/api/projects/9999/efficiency-audit").status_code == 404
+
+
+def test_retest_pass_unblocks_gate(app_factory):
+    client = app_factory("retest").test_client()
+    client.post("/projects/create", data={"code": "RT-1", "name": "Retest Suite"})
+    client.post("/test-cases/add", data={"tc_code": "T1", "title": "Check login", "execution_status": "Failed"})
+    pid = client.get("/api/projects").get_json()["projects"][0]["id"]
+    assert client.get(f"/api/projects/{pid}/efficiency-audit").get_json()["efficiency"]["release_gate"]["label"] == "Blocked"
+    client.post("/test-cases/1/status", json={"execution_status": "Passed"})
+    gate = client.get(f"/api/projects/{pid}/efficiency-audit").get_json()["efficiency"]["release_gate"]["label"]
+    assert gate != "Blocked"
+
+
+def test_empty_workspace_efficiency_grade_a():
+    assert summarize_workspace_efficiency([]) == {"evaluated_projects": 0, "release_ready_count": 0, "blocked_count": 0, "grade": "A"}
