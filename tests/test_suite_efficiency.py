@@ -61,3 +61,9 @@ def test_retest_pass_unblocks_gate(app_factory):
 
 def test_empty_workspace_efficiency_grade_a():
     assert summarize_workspace_efficiency([]) == {"evaluated_projects": 0, "release_ready_count": 0, "blocked_count": 0, "grade": "A"}
+
+
+def test_efficiency_endpoint_headers(app_factory):
+    resp = app_factory("effhdr").test_client().get("/api/analytics/suite-efficiency")
+    assert resp.headers.get("X-Content-Type-Options") == "nosniff"
+    assert resp.headers.get("Cross-Origin-Opener-Policy") == "same-origin"
