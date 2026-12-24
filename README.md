@@ -68,3 +68,4 @@ Every commit runs automated pytest verification, static hygiene/duplication scan
 
 - Priority-Weighted Coverage (`GET /api/analytics/coverage`) — [docs/COVERAGE_ANALYTICS.md](docs/COVERAGE_ANALYTICS.md)
 - Suite Execution Readiness (`GET /api/analytics/suite-efficiency`) — [docs/SUITE_EFFICIENCY.md](docs/SUITE_EFFICIENCY.md)
+- [Contributors Roster](docs/CONTRIBUTORS.md) & [Contribution Guide](docs/CONTRIBUTING_GUIDE.md)
