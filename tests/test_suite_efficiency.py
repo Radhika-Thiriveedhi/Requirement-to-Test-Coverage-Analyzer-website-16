@@ -57,3 +57,7 @@ def test_retest_pass_unblocks_gate(app_factory):
     client.post("/test-cases/1/status", json={"execution_status": "Passed"})
     gate = client.get(f"/api/projects/{pid}/efficiency-audit").get_json()["efficiency"]["release_gate"]["label"]
     assert gate != "Blocked"
+
+
+def test_empty_workspace_efficiency_grade_a():
+    assert summarize_workspace_efficiency([]) == {"evaluated_projects": 0, "release_ready_count": 0, "blocked_count": 0, "grade": "A"}
