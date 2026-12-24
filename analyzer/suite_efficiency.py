@@ -30,3 +30,48 @@ def calculate_duplicate_bloat_ratio(total_tests: int, open_duplicates: int) -> f
     if total_tests <= 0:
         return 0.0
     return min(100.0, round((max(0, open_duplicates) * 2 / total_tests) * 100.0, 1))
+
+
+def rank_failing_modules(test_cases: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Group test cases by module ordered by highest failure/blocked counts."""
+    buckets: dict[str, dict[str, int]] = {}
+    for tc in test_cases:
+        mod = str(tc.get("module", "General") or "General")
+        entry = buckets.setdefault(mod, {"total": 0, "passed": 0, "failed": 0, "blocked": 0})
+        entry["total"] += 1
+        st = str(tc.get("execution_status", "Not Run"))
+        if st == "Passed":
+            entry["passed"] += 1
+        elif st == "Failed":
+            entry["failed"] += 1
+        elif st == "Blocked":
+            entry["blocked"] += 1
+
+    rows = [
+        {"module": mod, **vals, "issues": vals["failed"] + vals["blocked"]}
+        for mod, vals in buckets.items()
+    ]
+    return sorted(rows, key=lambda r: (-r["issues"], -r["total"], r["module"]))
+
+
+def format_release_gate_badge(coverage_pct: float, has_failures: bool) -> dict[str, str]:
+    """Map coverage completeness and failure presence into release gate status."""
+    if has_failures:
+        return {"label": "Blocked", "tone": "crimson"}
+    if float(coverage_pct) >= 85.0:
+        return {"label": "Release Ready", "tone": "sage"}
+    return {"label": "In Verification", "tone": "amber"}
+
+
+def audit_project_suite_efficiency(summary: dict[str, Any]) -> dict[str, Any]:
+    """Assemble execution health, duplicate bloat, failing modules, and release gate."""
+    exec_health = compute_suite_execution_health(summary.get("execution", {}))
+    bloat = calculate_duplicate_bloat_ratio(exec_health["total_tests"], int(summary.get("open_duplicate_count", 0)))
+    cov_pct = float(summary.get("metrics", {}).get("coverage_percentage", 0.0))
+    return {
+        "project_code": summary.get("project", {}).get("code", ""),
+        "execution_health": exec_health,
+        "duplicate_bloat_pct": bloat,
+        "module_hotspots": rank_failing_modules(summary.get("test_cases", [])),
+        "release_gate": format_release_gate_badge(cov_pct, exec_health["has_failures"]),
+    }
