@@ -17,3 +17,17 @@ def test_execution_health_and_bloat_calculations():
     assert mixed["executed_pct"] == 100.0 and mixed["has_failures"] is True
     assert calculate_duplicate_bloat_ratio(10, 2) == 40.0
     assert calculate_duplicate_bloat_ratio(0, 1) == 0.0
+
+
+def test_release_gate_and_module_ranking():
+    assert format_release_gate_badge(90.0, False)["label"] == "Release Ready"
+    assert format_release_gate_badge(90.0, True)["label"] == "Blocked"
+    assert format_release_gate_badge(60.0, False)["label"] == "In Verification"
+    mods = rank_failing_modules(
+        [
+            {"module": "UI", "execution_status": "Passed"},
+            {"module": "Auth", "execution_status": "Failed"},
+        ]
+    )
+    assert mods[0]["module"] == "Auth"
+    assert "Auth" in format_efficiency_headline(mods)
